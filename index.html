@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' https://cdn.jsdelivr.net 'sha256-loZy0IJMEdvXTBeZI9ODTx+6CvJceCxEGsF4jmXVxN4=';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src https://*.supabase.co;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><title>Dersual | ደርሷል</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' https://cdn.jsdelivr.net 'sha256-BWzUtnY/JYXFU957gTjnZsHlUM9yfYHNKlyetOmK13Y=';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src https://*.supabase.co;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><title>Dersual | ደርሷል</title>
 <meta name="claude:search" content="Dersual is a concept prototype for transfer-baggage teams at an airport hub. It shows sample connecting bags ranked by time slack, lets each team dispatch and confirm loads, and tracks simple pilot figures in an elegant green and gold layout.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Noto+Serif+Ethiopic:wght@300&family=Noto+Sans+Ethiopic:wght@400;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
@@ -89,9 +89,10 @@ const advice=b=>b.left<b.need?"Call dispatch now":b.state?"Confirm loading":risk
 const spell=id=>id.replace(/[^A-Za-z0-9]/g," ").replace(/[A-Za-z]/g,"$&. ").replace(/\d/g,"$& ").replace(/ +/g," ").trim();
 const human=()=>{const v=speechSynthesis.getVoices().filter(v=>v.lang.startsWith("en")),score=x=>[/Natural|Neural/i,/Premium|Enhanced/i,/Siri/i,/Google (UK|US)/i,/Samantha|Karen|Daniel|Moira/i].findIndex(r=>r.test(x.name));return v.filter(x=>score(x)>=0).sort((a,b)=>score(a)-score(b))[0]};
 const amVoice=()=>{const v=speechSynthesis.getVoices().filter(v=>v.lang.startsWith("am"));return v.find(x=>/Natural|Neural/i.test(x.name))||v[0]};
-let queue=[];
-function say2(am,en){const S=speechSynthesis,a=amVoice();if(!S.speaking&&!S.pending)queue=[];
-[[a,"am-ET",a?am:[]],[human(),"en-US",en]].forEach(([v,l,lines])=>lines.filter(Boolean).forEach(t=>{const u=new SpeechSynthesisUtterance(t);if(v)u.voice=v;u.lang=l;u.rate=.92;u.pitch=1;queue.push(u);S.speak(u)}))}
+let queue=[],moved=0;
+function busy(){const S=window.speechSynthesis;if(!S||!(S.speaking||S.pending))return false;if(Date.now()-moved<20000)return true;S.cancel();return false}
+function say2(am,en){const S=speechSynthesis,a=amVoice();if(!busy())queue=[];moved=Date.now();S.resume?.();
+[[a,"am-ET",a?am:[]],[human(),"en-US",en]].forEach(([v,l,lines])=>lines.filter(Boolean).forEach(t=>{const u=new SpeechSynthesisUtterance(t);if(v)u.voice=v;u.lang=l;u.rate=.92;u.pitch=1;u.onstart=u.onboundary=u.onend=()=>moved=Date.now();u.onerror=e=>{if(u.voice&&!["canceled","interrupted","not-allowed"].includes(e.error)){const r=new SpeechSynthesisUtterance(t);r.lang=l;queue.push(r);S.speak(r)}};queue.push(u);S.speak(u)}))}
 const amId=id=>spell(id).replace(/B\./g,"ቢ.").replace(/G\./g,"ጂ.");
 function speak(list,stop){const S=window.speechSynthesis;if(!S||!sound||!list.length)return;if(stop)S.cancel();
 list.forEach(b=>{const m=Math.floor(Math.max(0,dueOf(b)-Date.now())/60000),ad=advice(b);
@@ -101,7 +102,7 @@ const told=new Set();let last=0;
 function tick(){let changed=false;bags.forEach(b=>{if(b.state>1)return;const l=Math.max(0,Math.ceil((dueOf(b)-Date.now())/60000));if(l!==b.left){b.left=l;changed=true}});
 if(changed){save();draw()}
 document.querySelectorAll("[data-cd]").forEach(e=>{const b=bags.find(x=>x.id==e.dataset.cd);if(b)e.textContent=mmss(b)});
-if($("app").hidden||!sound||window.speechSynthesis?.speaking||window.speechSynthesis?.pending)return;
+if($("app").hidden||!sound||busy())return;
 const c=bags.filter(b=>b.state<2&&risk(b)[0]=="Critical");
 if(c.length&&(Date.now()-last>60000||c.some(b=>!told.has(b.id)))){last=Date.now();c.forEach(b=>told.add(b.id));speak(c)}}
 document.addEventListener("click",e=>{const id=e.target.dataset.s;if(id)speak(bags.filter(b=>b.id==id),true)});
