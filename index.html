@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' https://cdn.jsdelivr.net 'sha256-xS45UJOrHsLHSMe7UDo2nL4UWS7g11AC31HKrzJaBws=';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src https://*.supabase.co;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><title>Dersual | ደርሷል</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' https://cdn.jsdelivr.net 'sha256-loZy0IJMEdvXTBeZI9ODTx+6CvJceCxEGsF4jmXVxN4=';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src https://*.supabase.co;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><title>Dersual | ደርሷል</title>
 <meta name="claude:search" content="Dersual is a concept prototype for transfer-baggage teams at an airport hub. It shows sample connecting bags ranked by time slack, lets each team dispatch and confirm loads, and tracks simple pilot figures in an elegant green and gold layout.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Noto+Serif+Ethiopic:wght@300&family=Noto+Sans+Ethiopic:wght@400;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
@@ -88,25 +88,29 @@ const spare=b=>{const s=b.left-b.need;return lang=="am"?(s<0?`${-s} ደቂቃ �
 const advice=b=>b.left<b.need?"Call dispatch now":b.state?"Confirm loading":risk(b)[0]=="Critical"?"Send now":risk(b)[0]=="At risk"?"Send soon":"On schedule";
 const spell=id=>id.replace(/[^A-Za-z0-9]/g," ").replace(/[A-Za-z]/g,"$&. ").replace(/\d/g,"$& ").replace(/ +/g," ").trim();
 const human=()=>{const v=speechSynthesis.getVoices().filter(v=>v.lang.startsWith("en")),score=x=>[/Natural|Neural/i,/Premium|Enhanced/i,/Siri/i,/Google (UK|US)/i,/Samantha|Karen|Daniel|Moira/i].findIndex(r=>r.test(x.name));return v.filter(x=>score(x)>=0).sort((a,b)=>score(a)-score(b))[0]};
-function speak(list){const S=window.speechSynthesis;if(!S||!sound||!list.length)return;S.cancel();
-const am=lang=="am"&&S.getVoices().find(v=>v.lang.startsWith("am"));
-list.forEach(b=>{const m=Math.floor(Math.max(0,dueOf(b)-Date.now())/60000),id=spell(b.id);
-const u=new SpeechSynthesisUtterance(am?`ሻንጣ ${id}፣ ${m} ደቂቃ ቀርቷል። ኃላፊው ${b.who}። ${b.path}። ${AM[advice(b)]||""}`:`Attention please. Bag number ${id}, flying ${b.route.replace("→","to")}, has ${m<1?"less than a minute":m==1?"one minute":"about "+m+" minutes"} left. ${b.who}, this one is yours. It needs to go from ${b.path.replace("→","to")}. ${{"Call dispatch now":"There is not enough time, so please call dispatch now.","Send now":"Please send it now.","Send soon":"Please send it soon.","Confirm loading":"Please confirm once it is loaded.","On schedule":"It is on schedule. Thank you."}[advice(b)]}`);
-u.rate=.95;const v=am||human();if(v)u.voice=v;u.lang=am?"am-ET":"en-US";S.speak(u)})}
+const amVoice=()=>{const v=speechSynthesis.getVoices().filter(v=>v.lang.startsWith("am"));return v.find(x=>/Natural|Neural/i.test(x.name))||v[0]};
+let queue=[];
+function say2(am,en){const S=speechSynthesis,a=amVoice();if(!S.speaking&&!S.pending)queue=[];
+[[a,"am-ET",a?am:[]],[human(),"en-US",en]].forEach(([v,l,lines])=>lines.filter(Boolean).forEach(t=>{const u=new SpeechSynthesisUtterance(t);if(v)u.voice=v;u.lang=l;u.rate=.92;u.pitch=1;queue.push(u);S.speak(u)}))}
+const amId=id=>spell(id).replace(/B\./g,"ቢ.").replace(/G\./g,"ጂ.");
+function speak(list,stop){const S=window.speechSynthesis;if(!S||!sound||!list.length)return;if(stop)S.cancel();
+list.forEach(b=>{const m=Math.floor(Math.max(0,dueOf(b)-Date.now())/60000),ad=advice(b);
+say2(["እባክዎ ያስተውሉ።",`የሻንጣ ቁጥር ${amId(b.id)}።`,m<1?"ከአንድ ደቂቃ ያነሰ ቀርቷል።":`ወደ ${m} ደቂቃ ቀርቷል።`,`ኃላፊው ${b.who} ነው።`,`መንገዱ፣ ${b.path.replace("→"," ወደ ")}።`,AM[ad]],
+["Attention please.",`Bag number ${spell(b.id)}, flying ${b.route.replace("→"," to ")}, has ${m<1?"less than a minute":m==1?"one minute":"about "+m+" minutes"} left.`,`${b.who}, this one is yours.`,`It needs to go from ${b.path.replace("→"," to ")}.`,{"Call dispatch now":"There is not enough time, so please call dispatch now.","Send now":"Please send it now.","Send soon":"Please send it soon.","Confirm loading":"Please confirm once it is loaded.","On schedule":"It is on schedule. Thank you."}[ad]])})}
 const told=new Set();let last=0;
 function tick(){let changed=false;bags.forEach(b=>{if(b.state>1)return;const l=Math.max(0,Math.ceil((dueOf(b)-Date.now())/60000));if(l!==b.left){b.left=l;changed=true}});
 if(changed){save();draw()}
 document.querySelectorAll("[data-cd]").forEach(e=>{const b=bags.find(x=>x.id==e.dataset.cd);if(b)e.textContent=mmss(b)});
-if($("app").hidden||!sound)return;
+if($("app").hidden||!sound||window.speechSynthesis?.speaking||window.speechSynthesis?.pending)return;
 const c=bags.filter(b=>b.state<2&&risk(b)[0]=="Critical");
 if(c.length&&(Date.now()-last>60000||c.some(b=>!told.has(b.id)))){last=Date.now();c.forEach(b=>told.add(b.id));speak(c)}}
-document.addEventListener("click",e=>{const id=e.target.dataset.s;if(id)speak(bags.filter(b=>b.id==id))});
+document.addEventListener("click",e=>{const id=e.target.dataset.s;if(id)speak(bags.filter(b=>b.id==id),true)});
 const wasCrit=new Set();let okTimer;
 function resolved(){if($("app").hidden)return;const done=[];bags.forEach(b=>{if(b.state<2){if(risk(b)[0]=="Critical")wasCrit.add(b.id)}else if(wasCrit.delete(b.id))done.push(b)});if(!done.length)return;
 const am=lang=="am",all=!bags.some(b=>b.state<2&&risk(b)[0]=="Critical"),at=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
 const text=done.map(b=>am?`✅ ተፈቷል፦ ${b.id} ተጭኗል (${b.who}፣ ${at})`:`✅ Resolved: ${b.id} loaded by ${at}. Responsible: ${b.who}.`).join(" ")+(all?(am?" አስቸኳይ ሻንጣ የለም።":" No critical bags remain."):"");
 $("ok").textContent=text;$("ok").hidden=false;if(all)$("alarm").hidden=true;clearTimeout(okTimer);okTimer=setTimeout(()=>$("ok").hidden=true,10000);
-const S=window.speechSynthesis;if(S&&sound){S.cancel();const u=new SpeechSynthesisUtterance(done.reduce((t,b)=>t.replace(b.id,spell(b.id)),text.replace("✅","")));u.rate=.95;const v=am&&S.getVoices().find(v=>v.lang.startsWith("am"));if(v)u.voice=v;else if(!am&&human())u.voice=human();u.lang=v?"am-ET":"en-US";if(!am||v)S.speak(u)}}
+if(window.speechSynthesis&&sound)say2([...done.map(b=>`ተፈቷል። ሻንጣ ${amId(b.id)} ተጭኗል። ኃላፊው ${b.who} ነው።`),all?"አስቸኳይ ሻንጣ የለም።":""],[...done.map(b=>`Resolved. Bag ${spell(b.id)} is loaded. Responsible: ${b.who}.`),all?"No critical bags remain.":""])}
 const ROLES=[["","No access"],["control","Control"],["ramp","Ramp supervisor"],["handler","Baggage handler"],["gate","Gate agent"],["dispatch","Dispatch"]];
 async function staffList(){const{data,error}=await db.rpc("admin_list");if(error){$("people").textContent="";$("amsg").textContent=error.message;return}
 const me=(await db.auth.getUser()).data.user.id;
