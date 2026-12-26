@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' https://cdn.jsdelivr.net 'sha256-ApW4H4m8+noX/xvLSf/4vy6Al7v45LKoAKTWg0uXAdg=';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src https://*.supabase.co;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><title>Dersual | ደርሷል</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' https://cdn.jsdelivr.net 'sha256-xS45UJOrHsLHSMe7UDo2nL4UWS7g11AC31HKrzJaBws=';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src https://*.supabase.co;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><title>Dersual | ደርሷል</title>
 <meta name="claude:search" content="Dersual is a concept prototype for transfer-baggage teams at an airport hub. It shows sample connecting bags ranked by time slack, lets each team dispatch and confirm loads, and tracks simple pilot figures in an elegant green and gold layout.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Noto+Serif+Ethiopic:wght@300&family=Noto+Sans+Ethiopic:wght@400;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
@@ -115,6 +115,14 @@ $("refresh").addEventListener("click",()=>{$("amsg").textContent="";staffList()}
 $("people").addEventListener("click",async e=>{const btn=e.target,id=btn.dataset.u;if(!id)return;const role=$("people").querySelector(`[data-role="${id}"]`).value;
 if(role=="control"&&btn.dataset.ok!="1"){btn.dataset.ok="1";btn.textContent="Tap again: give full control";return}
 btn.disabled=true;const{error}=await db.rpc("admin_set",{p_id:id,p_role:role});$("amsg").textContent=error?error.message:"✅ Saved";staffList()});
+const nextId=()=>"BG-"+(Math.max(1000,...bags.map(b=>+(/^BG-(\d+)$/.exec(b.id)||[])[1]||0))+1);
+function autofill(){const f=$("add").elements,set=(n,v)=>{const e=f.namedItem(n);if(!e.value||e.dataset.auto){e.value=v;e.dataset.auto=v?"1":""}};
+set("bag",nextId());
+const same=bags.filter(b=>b.path.toLowerCase()==f.namedItem("path").value.trim().toLowerCase());
+set("need",same.length?Math.round(same.reduce((s,b)=>s+b.need,0)/same.length):15);
+const load={};bags.forEach(b=>{load[b.who]=(load[b.who]||0)+(b.state<2?1:0)});
+set("who",Object.keys(load).sort((a,b)=>load[a]-load[b])[0]||"")}
+$("add").addEventListener("input",e=>{e.target.dataset.auto="";if(e.target.name=="path")autofill()});
 function draw(){translate();
 $("nav").innerHTML=Object.keys(teams).map(t=>`<button data-t="${t}" aria-pressed="${t==team}">${tr(t)}</button>`).join("");
 const open=bags.filter(b=>b.state<2);
@@ -131,12 +139,12 @@ return `<article><div class="top"><strong>${esc(b.id)}, ${esc(b.route)}</strong>
 ${b.state<2?`<p><span class="cd" data-cd="${esc(b.id)}" style="color:var(${c})">${mmss(b)}</span> <small>${say("left")} · ${say("Load by")} ${new Date(dueOf(b)).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</small></p>
 <small>${say("Status")}: ${say(b.state?"Sent":"Waiting")}. ${spare(b)}. <b>${say(advice(b))}</b></small>`:""}
 <div class="top"><small>${b.state==2?tr("Final scan done"):tr("Needs {a} min, {b} min left",b.need,b.left)}</small><span>${b.state<2?`<button class="say" data-s="${esc(b.id)}" aria-label="Read aloud">🗣</button><button class="go" data-b="${esc(b.id)}">${tr(b.state?"Confirm loaded":"Send")}</button>`:""}</span></div></article>`}).join("")||`<p>${tr("Nothing waiting for this team.")}</p>`;
-alerts();resolved();
+alerts();resolved();autofill();
 }
 document.addEventListener("click",e=>{const d=e.target.dataset;if(d.t)team=d.t;else if(d.b){const b=bags.find(b=>b.id==d.b);if(live){e.target.disabled=true;db.rpc("advance",{p_id:b.id,p_from:b.state}).then(r=>{if(r.error)alert(r.error.message);load()});return}b.state++}else return;save();draw()});
 $("add").addEventListener("submit",e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),id=f.bag.toUpperCase();
 if(bags.some(b=>b.id==id)){e.target.bag.setCustomValidity(tr("This bag ID is already listed"));e.target.reportValidity();return}
-if(live){db.from("bags").insert({id,route:f.route,path:f.path,need:+f.need,who:f.who,cutoff:new Date(Date.now()+f.left*60000)}).then(r=>{if(r.error)return alert(r.error.message);e.target.reset();load()});return}
+if(live){db.from("bags").insert({id,route:f.route,path:f.path,need:+f.need,who:f.who,cutoff:new Date(Date.now()+f.left*60000)}).then(async r=>{const form=e.target;if(r.error&&r.error.code=="23505"){await load();r=await db.from("bags").insert({id:nextId(),route:f.route,path:f.path,need:+f.need,who:f.who,cutoff:new Date(Date.now()+f.left*60000)})}if(r.error)return alert(r.error.message);form.reset();load()});return}
 bags.push({id,route:f.route,path:f.path,left:+f.left,need:+f.need,who:f.who,state:0});team="Control centre";e.target.reset();save();draw()});
 $("add").addEventListener("input",e=>e.target.setCustomValidity(""));
 const theme=on=>{document.documentElement.dataset.theme=on?"bright":"";$("theme").setAttribute("aria-pressed",on)};
