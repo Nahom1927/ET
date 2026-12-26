@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';manifest-src 'self';script-src 'self' https://cdn.jsdelivr.net 'sha256-JFmCL2j8qG2zP6hzcy7lVVq7Wa9ekb0n9t+Qt989A00=';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src https://*.supabase.co;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><title>Dersual | ደርሷል</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';manifest-src 'self';script-src 'self' https://cdn.jsdelivr.net 'sha256-e+zvGEpQqWRXnEpE8h1iQHBdzm57G7BG0FFe9+gdswk=';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src https://*.supabase.co;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><title>Dersual | ደርሷል</title>
 <meta name="claude:search" content="Dersual is a concept prototype for transfer-baggage teams at an airport hub. It shows sample connecting bags ranked by time slack, lets each team dispatch and confirm loads, and tracks simple pilot figures in an elegant green and gold layout.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 
@@ -399,4 +399,172 @@ $("brief").addEventListener("click",()=>{const S=window.speechSynthesis;if(!S||!
 setInterval(radar,3000);setInterval(learn,30000);setTimeout(learn,4000);
 
 if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+// every label follows the language menu: English|Amharic|French|Arabic|Spanish|Chinese
+const L10N=`Scan|ስካን|Scanner|مسح|Escanear|扫描
+Sound|ድምፅ|Son|الصوت|Sonido|声音
+Forgot password?|የይለፍ ቃል ረሱ?|Mot de passe oublié ?|هل نسيت كلمة المرور؟|¿Olvidó su contraseña?|忘记密码？
+New password (12+ characters)|አዲስ የይለፍ ቃል (12+ ፊደላት)|Nouveau mot de passe (12 caractères min.)|كلمة مرور جديدة (12 حرفًا على الأقل)|Nueva contraseña (12+ caracteres)|新密码（至少12个字符）
+New password|አዲስ የይለፍ ቃል|Nouveau mot de passe|كلمة مرور جديدة|Nueva contraseña|新密码
+Repeat new password|አዲሱን የይለፍ ቃል ይድገሙ|Répétez le nouveau mot de passe|أعد كتابة كلمة المرور الجديدة|Repita la nueva contraseña|再次输入新密码
+6-digit authenticator code|ባለ 6 አኃዝ የማረጋገጫ ኮድ|Code d’authentification à 6 chiffres|رمز المصادقة من 6 أرقام|Código de autenticación de 6 dígitos|6位验证器代码
+Authenticator code|የማረጋገጫ ኮድ|Code d’authentification|رمز المصادقة|Código de autenticación|验证器代码
+6-digit code|ባለ 6 አኃዝ ኮድ|Code à 6 chiffres|رمز من 6 أرقام|Código de 6 dígitos|6位代码
+Save new password|አዲሱን የይለፍ ቃል አስቀምጥ|Enregistrer le mot de passe|حفظ كلمة المرور الجديدة|Guardar contraseña|保存新密码
+Open demo with sample data|የናሙና መረጃ ማሳያ ክፈት|Ouvrir la démo|فتح العرض التجريبي|Abrir demostración|打开示例演示
+Hold the bag tag barcode inside the frame.|የሻንጣውን ባርኮድ በፍሬሙ ውስጥ ያድርጉ።|Placez le code-barres dans le cadre.|ضع رمز بطاقة الحقيبة داخل الإطار.|Coloque el código de barras dentro del marco.|请将行李牌条码对准框内。
+Close camera|ካሜራውን ዝጋ|Fermer la caméra|إغلاق الكاميرا|Cerrar cámara|关闭摄像头
+Team|ቡድን|Équipe|الفريق|Equipo|团队
+Route|መስመር|Itinéraire|المسار|Ruta|航线
+Move|ዝውውር|Trajet|النقل|Traslado|搬运路线
+Assigned to|የተመደበለት|Attribué à|مسند إلى|Asignado a|负责人
+Smart radar|ብልጥ ራዳር|Radar intelligent|الرادار الذكي|Radar inteligente|智能雷达
+Brief me|አጭር መግለጫ|Résumé|موجز|Resumen|简报
+Estimates only. Staff make the decision.|ግምት ብቻ ነው። ውሳኔው የሠራተኞች ነው።|Estimations seulement. Le personnel décide.|تقديرات فقط. القرار للموظفين.|Solo estimaciones. El personal decide.|仅为估算，由员工决定。
+No open bags.|ክፍት ሻንጣ የለም።|Aucun bagage en cours.|لا توجد حقائب مفتوحة.|No hay maletas pendientes.|没有待处理行李。
+Bag journey|የሻንጣ ጉዞ|Parcours du bagage|رحلة الحقيبة|Recorrido de la maleta|行李轨迹
+Bag number|የሻንጣ ቁጥር|Numéro de bagage|رقم الحقيبة|Número de maleta|行李号
+Tracking point|የክትትል ነጥብ|Point de suivi|نقطة التتبع|Punto de seguimiento|追踪点
+Checked in|ተመዝግቧል|Enregistré|تم التسجيل|Facturada|已托运
+Loaded|ተጭኗል|Chargé|تم التحميل|Cargada|已装机
+Transfer received|ዝውውር ተቀብሏል|Transfert reçu|تم استلام النقل|Transferencia recibida|已接收中转
+Arrived|ደርሷል|Arrivé|وصلت|Llegada|已到达
+Added|ታክሏል|Ajouté|أضيفت|Añadida|已添加
+Record scan|ስካን መዝግብ|Enregistrer le scan|تسجيل المسح|Registrar escaneo|记录扫描
+Show history|ታሪክ አሳይ|Voir l’historique|عرض السجل|Ver historial|查看记录
+No scans recorded.|የተመዘገበ ስካን የለም።|Aucun scan enregistré.|لا توجد عمليات مسح.|No hay escaneos.|暂无扫描记录。
+Enter a bag number.|የሻንጣ ቁጥር ያስገቡ።|Saisissez un numéro de bagage.|أدخل رقم الحقيبة.|Introduzca un número de maleta.|请输入行李号。
+Could not load. Run tracking.sql first.|መጫን አልተቻለም። መጀመሪያ tracking.sql ያስኪዱ።|Chargement impossible. Exécutez d’abord tracking.sql.|تعذر التحميل. شغّل tracking.sql أولًا.|No se pudo cargar. Ejecute primero tracking.sql.|无法加载，请先运行 tracking.sql。
+Report a mishandled bag|የተበላሸ አያያዝ ሪፖርት|Signaler un bagage mal acheminé|الإبلاغ عن حقيبة بها مشكلة|Reportar maleta con incidencia|报告异常行李
+Problem|ችግር|Problème|المشكلة|Problema|问题
+Delayed|ዘግይቷል|Retardé|متأخرة|Retrasada|延误
+Damaged|ተጎድቷል|Endommagé|تالفة|Dañada|损坏
+Missing items|የጎደሉ ዕቃዎች|Objets manquants|أغراض مفقودة|Faltan objetos|物品缺失
+Lost|ጠፍቷል|Perdu|مفقودة|Perdida|丢失
+Flight|በረራ|Vol|الرحلة|Vuelo|航班
+Bag description and what happened|የሻንጣው መግለጫ እና የተፈጠረው ነገር|Description du bagage et des faits|وصف الحقيبة وما حدث|Descripción de la maleta y lo ocurrido|行李描述及经过
+Send report|ሪፖርት ላክ|Envoyer le rapport|إرسال البلاغ|Enviar informe|提交报告
+No reports.|ሪፖርት የለም።|Aucun rapport.|لا توجد بلاغات.|No hay informes.|暂无报告。
+Close|ዝጋ|Clôturer|إغلاق|Cerrar|关闭
+Closed|ተዘግቷል|Clôturé|مغلق|Cerrado|已关闭
+Shift report|የፈረቃ ሪፖርት|Rapport de poste|تقرير الوردية|Informe de turno|班次报告
+Report period|የሪፖርት ጊዜ|Période|فترة التقرير|Periodo|报告时段
+Last 8 hours|ያለፉት 8 ሰዓታት|8 dernières heures|آخر 8 ساعات|Últimas 8 horas|最近8小时
+Last 12 hours|ያለፉት 12 ሰዓታት|12 dernières heures|آخر 12 ساعة|Últimas 12 horas|最近12小时
+Last 24 hours|ያለፉት 24 ሰዓታት|24 dernières heures|آخر 24 ساعة|Últimas 24 horas|最近24小时
+Show report|ሪፖርት አሳይ|Afficher le rapport|عرض التقرير|Ver informe|显示报告
+Download CSV|CSV አውርድ|Télécharger CSV|تنزيل CSV|Descargar CSV|下载 CSV
+Working…|በመሥራት ላይ…|En cours…|جارٍ العمل…|Procesando…|处理中…
+Bags added|የተጨመሩ ሻንጣዎች|Bagages ajoutés|الحقائب المضافة|Maletas añadidas|已添加行李
+Bags loaded|የተጫኑ ሻንጣዎች|Bagages chargés|الحقائب المحمّلة|Maletas cargadas|已装机行李
+Loaded after the deadline|ከገደብ በኋላ የተጫኑ|Chargés après l’échéance|حُمّلت بعد الموعد|Cargadas fuera de plazo|超时装机
+Average time from added to loaded|ከመጨመር እስከ መጫን አማካይ ጊዜ|Temps moyen entre ajout et chargement|متوسط الوقت من الإضافة إلى التحميل|Tiempo medio hasta la carga|从添加到装机平均时间
+Open now|አሁን ክፍት|En cours|المفتوحة الآن|Pendientes ahora|当前待处理
+Open and at risk now|ክፍት እና አደጋ ላይ|En cours et à risque|المفتوحة والمعرضة للخطر|Pendientes en riesgo|当前有风险
+Needs sign-in|መግባት ያስፈልጋል|Connexion requise|يتطلب تسجيل الدخول|Requiere iniciar sesión|需要登录
+No data yet|እስካሁን መረጃ የለም|Pas encore de données|لا توجد بيانات بعد|Sin datos todavía|暂无数据
+Staff approvals|የሠራተኞች ማጽደቂያ|Validation du personnel|اعتماد الموظفين|Aprobación de personal|员工审批
+Refresh|አድስ|Actualiser|تحديث|Actualizar|刷新
+Waiting for approval|ማጽደቅ በመጠባበቅ ላይ|En attente de validation|بانتظار الموافقة|Pendiente de aprobación|等待审批
+Role|ኃላፊነት|Rôle|الدور|Función|角色
+Save|አስቀምጥ|Enregistrer|حفظ|Guardar|保存
+No access|ፈቃድ የለም|Aucun accès|لا صلاحية|Sin acceso|无权限
+Control|መቆጣጠሪያ|Contrôle|التحكم|Control|控制中心
+Ramp supervisor|የራምፕ ተቆጣጣሪ|Superviseur de piste|مشرف الساحة|Supervisor de rampa|机坪主管
+Baggage handler|ሻንጣ አስተናጋጅ|Bagagiste|عامل الأمتعة|Maletero|行李员
+Gate agent|የበር ወኪል|Agent de porte|موظف البوابة|Agente de puerta|登机口人员
+You|እርስዎ|Vous|أنت|Usted|您
+Nobody has taken this yet|እስካሁን ማንም አልወሰደውም|Personne ne l’a encore pris|لم يستلمها أحد بعد|Nadie la ha tomado aún|尚无人接手
+I've got it|እኔ ይዤዋለሁ|Je m’en charge|أنا أتولاها|Me encargo|我来处理
+Release|ልቀቅ|Libérer|تخلي|Liberar|释放
+You've got it|እርስዎ ይዘውታል|Vous vous en chargez|أنت تتولاها|Usted se encarga|由您处理
+{} has got it|{} ይዞታል|{} s’en charge|{} يتولاها|{} se encarga|{} 正在处理
+Escalated to supervisor|ለተቆጣጣሪ ተላልፏል|Transmis au superviseur|أُحيلت إلى المشرف|Escalada al supervisor|已上报主管
+Read aloud|ጮክ ብሎ ተነቧል|Lu à voix haute|قُرئ بصوت عالٍ|Leído en voz alta|已朗读
+Supervisor needed. Nobody has taken {} after 2 minutes.|ተቆጣጣሪ ያስፈልጋል። {} ከ2 ደቂቃ በኋላ አልተወሰደም።|Superviseur requis. Personne n’a pris {} après 2 minutes.|مطلوب مشرف. لم يستلم أحد {} بعد دقيقتين.|Se necesita supervisor. Nadie ha tomado {} tras 2 minutos.|需要主管：{} 已超过2分钟无人接手。
+No connection. This list was last updated at {}. Check with control before acting.|ግንኙነት የለም። ዝርዝሩ መጨረሻ የታደሰው {}። ከመሥራትዎ በፊት መቆጣጠሪያን ያረጋግጡ።|Pas de connexion. Liste mise à jour à {}. Vérifiez auprès du contrôle.|لا يوجد اتصال. آخر تحديث للقائمة {}. تحقق مع التحكم قبل التصرف.|Sin conexión. Lista actualizada a las {}. Consulte con control.|无网络连接。列表最后更新于 {}，行动前请与控制中心确认。
+No connection. This list may be old. Check with control before acting.|ግንኙነት የለም። ዝርዝሩ ያረጀ ሊሆን ይችላል። መቆጣጠሪያን ያረጋግጡ።|Pas de connexion. La liste peut être ancienne. Vérifiez auprès du contrôle.|لا يوجد اتصال. قد تكون القائمة قديمة. تحقق مع التحكم.|Sin conexión. La lista puede estar desactualizada. Consulte con control.|无网络连接。列表可能过时，请与控制中心确认。
+Learned from {} past bags: about {} min. {}|ከ{} ያለፉ ሻንጣዎች የተማረ፦ {} ደቂቃ ገደማ። {}|Appris de {} bagages : environ {} min. {}|مستفاد من {} حقائب سابقة: نحو {} دقيقة. {}|Aprendido de {} maletas: unos {} min. {}|根据过往{}件行李：约{}分钟。{}
+Using entered time: about {} min. {}|የገባው ጊዜ፦ {} ደቂቃ ገደማ። {}|Temps saisi : environ {} min. {}|الوقت المُدخل: نحو {} دقيقة. {}|Tiempo introducido: unos {} min. {}|按录入时间：约{}分钟。{}
+{} min|{} ደቂቃ|{} min|{} دقيقة|{} min|{}分钟
+Install Dersual|ደርሷልን ጫን|Installer Dersual|تثبيت Dersual|Instalar Dersual|安装 Dersual
+Open it from your home screen like an app.|እንደ መተግበሪያ ከመነሻ ማያ ይክፈቱት።|Ouvrez-le depuis l’écran d’accueil.|افتحه من الشاشة الرئيسية كتطبيق.|Ábralo desde la pantalla de inicio.|像应用一样从主屏幕打开。
+Tap the Share button, then Add to Home Screen.|ማጋሪያን ነክተው «ወደ መነሻ ማያ አክል» ይምረጡ።|Touchez Partager, puis Sur l’écran d’accueil.|اضغط مشاركة ثم إضافة إلى الشاشة الرئيسية.|Toque Compartir y luego Añadir a inicio.|点击“分享”，再选“添加到主屏幕”。
+Not now|አሁን አይደለም|Plus tard|ليس الآن|Ahora no|以后再说
+Install app|መተግበሪያውን ጫን|Installer|تثبيت التطبيق|Instalar|安装应用
+Previous month|ያለፈው ወር|Mois précédent|الشهر السابق|Mes anterior|上个月
+Next month|ቀጣዩ ወር|Mois suivant|الشهر التالي|Mes siguiente|下个月
+Country|ሀገር|Pays|البلد|País|国家
+Addis Ababa|አዲስ አበባ|Addis-Abeba|أديس أبابا|Adís Abeba|亚的斯亚贝巴
+Dubai|ዱባይ|Dubaï|دبي|Dubái|迪拜
+London|ለንደን|Londres|لندن|Londres|伦敦
+Beijing|ቤጂንግ|Pékin|بكين|Pekín|北京
+New York|ኒው ዮርክ|New York|نيويورك|Nueva York|纽约
+Work email|የሥራ ኢሜይል|E-mail professionnel|البريد المهني|Correo de trabajo|工作邮箱
+Wrong code.|የተሳሳተ ኮድ።|Code incorrect.|رمز خاطئ.|Código incorrecto.|验证码错误。
+Enter the code from your authenticator app.|ከማረጋገጫ መተግበሪያዎ ኮዱን ያስገቡ።|Saisissez le code de votre application.|أدخل الرمز من تطبيق المصادقة.|Introduzca el código de su aplicación.|请输入验证器应用中的代码。
+Your account is waiting for admin approval.|መለያዎ የአስተዳዳሪ ማጽደቅ እየጠበቀ ነው።|Votre compte attend la validation.|حسابك بانتظار موافقة المسؤول.|Su cuenta espera aprobación.|您的账户正在等待管理员审批。
+Check your email to confirm. An admin must then approve your account.|ለማረጋገጥ ኢሜይልዎን ይመልከቱ። ከዚያ አስተዳዳሪ ማጽደቅ አለበት።|Confirmez par e-mail, puis un administrateur validera le compte.|أكّد من بريدك، ثم يوافق المسؤول على حسابك.|Confirme por correo; luego un administrador aprobará la cuenta.|请查收邮件确认，之后由管理员审批。
+Type your work email above, then tap Forgot password.|የሥራ ኢሜይልዎን ከላይ ጽፈው «የይለፍ ቃል ረሱ» ይንኩ።|Saisissez votre e-mail, puis touchez Mot de passe oublié.|اكتب بريدك ثم اضغط نسيت كلمة المرور.|Escriba su correo y toque ¿Olvidó su contraseña?|请先输入邮箱，再点“忘记密码”。
+Could not send the email. Wait a while and try again.|ኢሜይሉ አልተላከም። ትንሽ ቆይተው እንደገና ይሞክሩ።|Envoi impossible. Réessayez plus tard.|تعذر إرسال البريد. حاول لاحقًا.|No se pudo enviar. Inténtelo más tarde.|邮件发送失败，请稍后再试。
+If that email has an account, a reset link is on its way.|ኢሜይሉ መለያ ካለው የመቀየሪያ አገናኝ ይላካል።|Si ce compte existe, un lien a été envoyé.|إذا كان للبريد حساب فسيصلك رابط.|Si el correo tiene cuenta, recibirá un enlace.|如该邮箱有账户，重置链接将发送给您。
+Choose a new password.|አዲስ የይለፍ ቃል ይምረጡ።|Choisissez un nouveau mot de passe.|اختر كلمة مرور جديدة.|Elija una nueva contraseña.|请设置新密码。
+Passwords do not match.|የይለፍ ቃሎቹ አይመሳሰሉም።|Les mots de passe diffèrent.|كلمتا المرور غير متطابقتين.|Las contraseñas no coinciden.|两次密码不一致。
+Password changed. Sign in with the new one.|የይለፍ ቃል ተቀይሯል። በአዲሱ ይግቡ።|Mot de passe modifié. Reconnectez-vous.|تم تغيير كلمة المرور. سجّل الدخول بها.|Contraseña cambiada. Inicie sesión.|密码已修改，请用新密码登录。
+That reset link has expired. Ask for a new one.|አገናኙ ጊዜው አልፏል። አዲስ ይጠይቁ።|Ce lien a expiré. Demandez-en un nouveau.|انتهت صلاحية الرابط. اطلب رابطًا جديدًا.|El enlace ha caducado. Pida otro.|链接已过期，请重新申请。
+Someone else has just taken this bag.|ይህን ሻንጣ ሌላ ሰው አሁን ወስዶታል።|Quelqu’un vient de prendre ce bagage.|استلم شخص آخر هذه الحقيبة.|Otra persona acaba de tomar esta maleta.|该行李刚被他人接手。
+That barcode is not a bag tag number.|ይህ ባርኮድ የሻንጣ ቁጥር አይደለም።|Ce code n’est pas un numéro de bagage.|هذا الرمز ليس رقم حقيبة.|Ese código no es un número de maleta.|该条码不是行李号。
+{} found.|{} ተገኝቷል።|{} trouvé.|تم العثور على {}.|{} encontrada.|已找到 {}。
+{} is not on the list. Ask control to add it.|{} ዝርዝሩ ውስጥ የለም። መቆጣጠሪያ እንዲጨምረው ይጠይቁ።|{} n’est pas dans la liste. Demandez au contrôle.|{} ليست في القائمة. اطلب من التحكم إضافتها.|{} no está en la lista. Pida a control que la añada.|{} 不在列表中，请让控制中心添加。
+{} is new. Fill in the rest and tap Add bag.|{} አዲስ ነው። ቀሪውን ሞልተው «ሻንጣ ጨምር» ይንኩ።|{} est nouveau. Complétez puis ajoutez.|{} جديدة. أكمل البيانات ثم أضفها.|{} es nueva. Complete y añádala.|{} 为新行李，请填写后添加。
+This browser cannot open the camera.|ይህ አሳሽ ካሜራ መክፈት አይችልም።|Ce navigateur ne peut pas ouvrir la caméra.|لا يمكن لهذا المتصفح فتح الكاميرا.|Este navegador no puede abrir la cámara.|此浏览器无法打开摄像头。
+Camera blocked. Allow camera access for this site, then try again.|ካሜራ ታግዷል። ፈቃድ ሰጥተው እንደገና ይሞክሩ።|Caméra bloquée. Autorisez-la puis réessayez.|الكاميرا محظورة. اسمح بالوصول ثم أعد المحاولة.|Cámara bloqueada. Permita el acceso.|摄像头被阻止，请授权后重试。
+This browser cannot speak alerts.|ይህ አሳሽ ማንቂያዎችን ማንበብ አይችልም።|Ce navigateur ne peut pas lire les alertes.|لا يمكن لهذا المتصفح نطق التنبيهات.|Este navegador no puede leer alertas.|此浏览器无法语音播报。
+Sound is off. Tap 🔇 to hear alerts.|ድምፅ ጠፍቷል። ለመስማት 🔇 ይንኩ።|Son coupé. Touchez 🔇.|الصوت متوقف. اضغط 🔇.|Sonido apagado. Toque 🔇.|声音已关闭，点 🔇 开启。
+You are signed out|ወጥተዋል|Vous êtes déconnecté|تم تسجيل خروجك|Ha cerrado sesión|您已退出
+Sign in again|እንደገና ይግቡ|Se reconnecter|تسجيل الدخول مجددًا|Volver a entrar|重新登录
+Sign in|ግባ|Se connecter|تسجيل الدخول|Iniciar sesión|登录
+Sign up|ተመዝገብ|S’inscrire|التسجيل|Registrarse|注册
+Sign out|ውጣ|Se déconnecter|تسجيل الخروج|Cerrar sesión|退出
+Create account|መለያ ፍጠር|Créer un compte|إنشاء حساب|Crear cuenta|创建账户
+Password|የይለፍ ቃል|Mot de passe|كلمة المرور|Contraseña|密码
+Password (12+ characters)|የይለፍ ቃል (12+ ፊደላት)|Mot de passe (12 caractères min.)|كلمة المرور (12 حرفًا على الأقل)|Contraseña (12+ caracteres)|密码（至少12个字符）
+Repeat password|የይለፍ ቃል ይድገሙ|Répétez le mot de passe|أعد كتابة كلمة المرور|Repita la contraseña|再次输入密码
+Search bags|ሻንጣ ፈልግ|Rechercher un bagage|البحث عن حقيبة|Buscar maletas|搜索行李
+Secure sign-in is not set up yet (see README).|ደህንነቱ የተጠበቀ መግቢያ ገና አልተዘጋጀም (README ይመልከቱ)።|Connexion sécurisée non configurée (voir README).|لم يُضبط الدخول الآمن بعد (انظر README).|Acceso seguro sin configurar (ver README).|安全登录尚未设置（见 README）。
+Language|ቋንቋ|Langue|اللغة|Idioma|语言
+Voice language|የድምፅ ቋንቋ|Langue de la voix|لغة الصوت|Idioma de la voz|语音语言
+left · Load by {}|ቀርቷል · መጫኛ ገደብ {}|restant · Charger avant {}|متبقٍ · التحميل قبل {}|restante · Cargar antes de {}|剩余 · 装机截止 {}
+Status: {}. {} min short.|ሁኔታ፦ {}። {} ደቂቃ ያንሳል።|Statut : {}. Il manque {} min.|الحالة: {}. ينقص {} دقيقة.|Estado: {}. Faltan {} min.|状态：{}。缺{}分钟。
+Status: {}. {} min to spare.|ሁኔታ፦ {}። {} ትርፍ ደቂቃ።|Statut : {}. {} min de marge.|الحالة: {}. {} دقيقة إضافية.|Estado: {}. Sobran {} min.|状态：{}。余{}分钟。
+Waiting|በመጠባበቅ ላይ|En attente|بانتظار|En espera|等待中
+Sent|ተልኳል|Envoyé|أُرسلت|Enviada|已发出
+Call dispatch now|አሁኑኑ ዲስፓች ይደውሉ|Appelez le dispatch|اتصل بالإرسال الآن|Llame a despacho|立即联系调度
+Send now|አሁን ላክ|Envoyer maintenant|أرسل الآن|Enviar ahora|立即发送
+Send soon|በቅርቡ ላክ|Envoyer bientôt|أرسل قريبًا|Enviar pronto|尽快发送
+On schedule|በሰዓቱ ነው|Dans les temps|في الموعد|A tiempo|按计划
+Confirm loading|መጫኑን አረጋግጥ|Confirmer le chargement|أكّد التحميل|Confirmar carga|确认装机
+Critical|አስቸኳይ|Critique|حرج|Crítico|紧急
+At risk|አደጋ ላይ|À risque|معرضة للخطر|En riesgo|有风险`;
+const KEYS=["am","fr","ar","es","zh"],exact=new Map(),patterns=[];
+L10N.split("\n").forEach(l=>{const[en,...t]=l.split("|");
+if(en.includes("{}"))patterns.push([new RegExp("^"+en.split("{}").map(x=>x.replace(/[.*+?^$()|[\]\\]/g,"\\$&")).join("(.+?)")+"$"),t]);else exact.set(en,t)});
+function inLang(src){const n=KEYS.indexOf($("lang").value);if(n<0)return src;
+const core=src.trim();if(!core)return src;const one=s=>{if(exact.has(s))return exact.get(s)[n];
+for(const[re,t]of patterns){const m=s.match(re);if(m){let i=1;return t[n].replace(/\{\}/g,()=>one(m[i++]))}}
+const parts=s.split(/( \| )/);if(parts.length>1)return parts.map(x=>x==" | "?x:one(x)).join("");
+const kv=s.match(/^([A-Z0-9-]+: )(.+)$/);if(kv)return kv[1]+one(kv[2]);
+const e=s.match(/^([^A-Za-z0-9]+\s)(.+)$/);return e?e[1]+one(e[2]):s};
+return src.replace(core,()=>one(core))}
+const seenText=new WeakMap(),ATTRS=["placeholder","aria-label","title"];
+function put(node,key,value,write){let m=seenText.get(node);if(!m)seenText.set(node,m={});let r=m[key];
+if(!r||r.out!==value)r=m[key]={src:value,out:value};const next=inLang(r.src);r.out=next;if(next!==value)write(next)}
+function localise(node){if(node.nodeType==3){if(!node.parentElement?.closest("script,style,#lang,#vlang,h1"))put(node,"text",node.nodeValue,v=>node.nodeValue=v);return}
+if(node.nodeType!=1||node.matches("script,style"))return;
+ATTRS.forEach(a=>{if(node.hasAttribute(a))put(node,a,node.getAttribute(a),v=>node.setAttribute(a,v))});node.childNodes.forEach(localise)}
+// keep the saved value in English, whatever language the menu item is shown in
+document.querySelectorAll("#spoint option,#rtype option").forEach(o=>o.value=o.textContent);
+new MutationObserver(list=>list.forEach(m=>m.type=="childList"?m.addedNodes.forEach(localise):localise(m.target))).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+$("lang").addEventListener("change",()=>localise(document.body));
+localise(document.body);
 </script></body></html>
