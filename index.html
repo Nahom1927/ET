@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';manifest-src 'self';script-src 'self' https://cdn.jsdelivr.net 'sha256-7Eik+XwSlmjDjBwlLIRiDBcVmx81IPkOb6fiA+lNQdE=';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src https://*.supabase.co;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><title>Dersual | ደርሷል</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';manifest-src 'self';script-src 'self' https://cdn.jsdelivr.net 'sha256-RNENPgMkMiCysvF7zZJgflTNsmuR8AWw/qLk2UBaUEA=';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src https://*.supabase.co;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><title>Dersual | ደርሷል</title>
 <meta name="claude:search" content="Dersual is a concept prototype for transfer-baggage teams at an airport hub. It shows sample connecting bags ranked by time slack, lets each team dispatch and confirm loads, and tracks simple pilot figures in an elegant green and gold layout.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 
@@ -76,7 +76,7 @@ body:not(:has(#app:not([hidden]))) footer{display:none}
 <div id="scanner" hidden><video id="video" playsinline muted></video><p>Hold the bag tag barcode inside the frame.</p><button id="camx" type="button">Close camera</button></div>
 <div id="alarm" role="alert" hidden></div><div id="offline" role="alert" hidden></div><div id="esc" role="alert" hidden></div><div id="ok" role="status" hidden></div><div id="panel" hidden></div><div id="toast" role="alert" hidden></div><nav id="nav" aria-label="Team"></nav>
 <section class="kpi" id="kpi"></section>
-<details id="addbox"><summary data-i="Add a transfer bag">Add a transfer bag</summary><form id="add"><input name="bag" aria-label="Bag ID" placeholder="Bag ID" data-p="Bag ID" maxlength="12" pattern="[A-Za-z0-9\-]+" required><input name="route" aria-label="Route" placeholder="From and to" data-p="From and to" maxlength="40" required><input name="path" aria-label="Move" placeholder="Belt or stand to stand" data-p="Belt or stand to stand" maxlength="40" required><input name="left" type="number" min="1" max="600" aria-label="Minutes left" placeholder="Minutes left" data-p="Minutes left" required><input name="need" type="number" min="1" max="600" aria-label="Minutes needed" placeholder="Minutes needed" data-p="Minutes needed" required><input name="who" aria-label="Assigned to" placeholder="Assigned person" data-p="Assigned person" maxlength="20" required><button class="go" data-i="Add bag">Add bag</button></form></details>
+<details id="addbox"><summary data-i="Add a transfer bag">Add a transfer bag</summary><form id="add"><input name="bag" aria-label="Bag ID" placeholder="Bag ID" data-p="Bag ID" maxlength="12" pattern="[A-Za-z0-9\-]+" required><input name="route" aria-label="Route" placeholder="From and to" data-p="From and to" maxlength="40" required><input name="path" aria-label="Move" placeholder="Belt or stand to stand" data-p="Belt or stand to stand" maxlength="40" required><input name="left" type="number" min="1" max="600" aria-label="Minutes left" placeholder="Minutes left" data-p="Minutes left" required><input name="need" type="number" min="1" max="600" aria-label="Minutes needed" placeholder="Minutes needed" data-p="Minutes needed" required><select name="who" aria-label="Assigned person" required></select><button class="go" data-i="Add bag">Add bag</button></form></details>
 <section id="radar"><div class="rh"><i></i><b>Smart radar</b><button id="brief">Brief me</button></div><div id="rrows"></div><small>Estimates only. Staff make the decision.</small></section>
 <details id="trace"><summary>Bag journey</summary><form id="scan"><input id="stag" required pattern="[A-Za-z0-9\-]{1,12}" placeholder="Bag number"><select id="spoint" aria-label="Tracking point"><option>Checked in</option><option>Loaded</option><option>Transfer received</option><option>Arrived</option></select><button class="go">Record scan</button><button type="button" id="shist">Show history</button></form><div id="hist"></div></details>
 <details id="rep"><summary>Report a mishandled bag</summary><form id="rform"><input id="rtag" required pattern="[A-Za-z0-9\-]{1,12}" placeholder="Bag number"><select id="rtype" aria-label="Problem"><option>Delayed</option><option>Damaged</option><option>Missing items</option><option>Lost</option></select><input id="rflight" maxlength="10" placeholder="Flight"><input id="rnote" required maxlength="300" placeholder="Bag description and what happened"><button class="go">Send report</button></form><div id="rlist"></div></details>
@@ -103,8 +103,25 @@ document.addEventListener("click",async e=>{const d=e.target.dataset;if(d.dec===
 if(!live){k?decisions.set(id,{kind:k,name:"Demo"}):decisions.delete(id);return draw()}
 e.target.disabled=true;const r=k?await db.from("decisions").insert({bag_id:id,kind:k}):await db.from("decisions").delete().eq("bag_id",id);
 if(r.error&&r.error.code!="23505")alert(r.error.message);load()});
+let assigns=new Map(),assignOn=false,crew=[],myRole="",myEmail="";
+const short=e=>String(e).split("@")[0],boss=()=>!live||myRole=="control"||myRole=="ramp";
+const critStart=b=>dueOf(b)-(b.need+3)*60000;
+const mine=b=>(assigns.get(b.id)||"").toLowerCase()==myEmail.toLowerCase()||!!claims.get(b.id)?.mine;
+const openPool=b=>!claims.has(b.id)&&Date.now()-critStart(b)>=120000;
+const canAct=b=>!live||!assignOn||boss()||!assigns.has(b.id)||mine(b)||myRole=="handler"&&openPool(b);
+const alertsMe=b=>!live||!assignOn||myRole=="control"||mine(b)||(myRole=="ramp"?!claims.has(b.id)&&Date.now()-critStart(b)>=60000:myRole=="handler"&&(!assigns.has(b.id)||openPool(b)));
+async function loadAssigns(){const r=await db.from("assignments").select("bag_id,email");assignOn=!r.error;assigns=new Map((r.data||[]).map(a=>[a.bag_id,a.email]))}
+const people=()=>live?crew.map(e=>[e,short(e)]):[...new Set(bags.map(b=>b.who))].map(n=>[n,n]);
+const options=cur=>`<option value="">${tr("Assigned person")}</option>`+people().map(([v,n])=>`<option value="${esc(v)}"${v==cur?" selected":""}>${esc(n)}</option>`).join("");
+let formList="";
+function fillWho(){const el=$("add").elements.namedItem("who"),h=options(el.value);if(h!=formList){const v=el.value;el.innerHTML=formList=h;el.value=v}}
+async function loadCrew(){if(boss()){const r=await db.rpc("dersual_team");crew=(r.data||[]).map(x=>x.email)}draw()}
+const ownerRow=b=>`<div class="top"><strong>👤 ${tr("Responsible")}: ${esc(b.who)}</strong>${b.state<2&&boss()?`<select data-as="${esc(b.id)}" aria-label="${tr("Reassign")}">${options(live?assigns.get(b.id):b.who)}</select>`:""}</div>`;
+document.addEventListener("change",async e=>{const id=e.target.dataset.as,v=e.target.value;if(!id||!v)return;const b=bags.find(b=>b.id==id);
+if(!live){b.who=v;claims.delete(id);save();return draw()}
+const r=await db.rpc("assign_bag",{p_bag:id,p_email:v});if(r.error)alert(r.error.message);load()});
 const claimRow=b=>{if(b.state>1||live&&!claimsOn)return "";const c=claims.get(b.id),id=esc(b.id),boss=!live||team=="Control centre";
-return `<div class="claim">${c?`<b>✋ ${c.mine?"You've got it":esc(c.name)+" has got it"}</b>${c.mine||boss?`<button data-rel="${id}">Release</button>`:""}`:`<small>Nobody has taken this yet</small><button class="go" data-claim="${id}">I've got it</button>`}</div>`};
+return `<div class="claim">${c?`<b>✋ ${c.mine?"You've got it":esc(c.name)+" has got it"}</b>${c.mine||boss?`<button data-rel="${id}">Release</button>`:""}`:canAct(b)?`<small>Nobody has taken this yet</small><button class="go" data-claim="${id}">I've got it</button>`:`<small>${tr("Waiting for {a}",esc(b.who))}</small>`}</div>`};
 const linkHash=location.hash,C=window.ADEY||{},live=!!(C.url&&C.key);let db,factor,setupKey;
 const sample=JSON.stringify(bags),save=()=>{if(live)return;try{localStorage.setItem("bagflow",JSON.stringify(bags))}catch(e){}};
 if(!live)try{const d=JSON.parse(localStorage.getItem("bagflow"));if(Array.isArray(d))bags=d}catch(e){}
@@ -116,6 +133,7 @@ let lang="en";try{lang=localStorage.getItem("bagflow-lang")||navigator.language.
 if(!D[lang])lang="en";
 const tr=(k,a,b)=>((D[lang]||{})[k]||k).replace("{a}",a).replace("{b}",b);
 Object.assign(D.am,{"Hold requested":"በረራ እንዲጠብቅ ተጠይቋል","Rebook bag":"ሻንጣውን ወደ ሌላ በረራ ቀይር","Clear":"አጥፋ"});
+Object.assign(D.am,{"Responsible":"ኃላፊ","Reassign":"ኃላፊ ቀይር","Waiting for {a}":"{a}ን በመጠበቅ ላይ"});
 function translate(){document.documentElement.lang=lang;document.documentElement.dir=lang=="ar"?"rtl":"ltr";$("lang").value=lang;
 document.querySelectorAll("[data-i]").forEach(e=>e.textContent=tr(e.dataset.i));
 document.querySelectorAll("[data-p]").forEach(e=>{e.placeholder=tr(e.dataset.p);e.setAttribute("aria-label",e.placeholder)})}
@@ -125,7 +143,7 @@ Object.assign(D.am,{"Work email":"የሥራ ኢሜይል","Password":"የይለ�
 let notes=[],seen=new Set(),unread=0,sound=true,ac,hide;
 function beep(){if(!sound)return;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}try{ac=ac||new AudioContext();ac.resume();[880,1175].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.2);o.stop(ac.currentTime+i*.2+.15)})}catch(e){}}
 function alerts(){if($("app").hidden)return;const fresh=[];
-bags.filter(b=>b.state<2).forEach(b=>{const l=risk(b)[0],k=b.id+l;if(l!="On time"&&!seen.has(k)){seen.add(k);fresh.push({id:b.id,l,at:new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit",hour12:true})})}});
+bags.filter(b=>b.state<2&&alertsMe(b)).forEach(b=>{const l=risk(b)[0],k=b.id+l;if(l!="On time"&&!seen.has(k)){seen.add(k);fresh.push({id:b.id,l,at:new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit",hour12:true})})}});
 if(fresh.length){notes=[...fresh,...notes].slice(0,30);unread+=fresh.length;beep();$("toast").textContent=fresh.map(n=>`${n.id}: ${tr(n.l)}`).join(" | ");$("toast").hidden=false;clearTimeout(hide);hide=setTimeout(()=>$("toast").hidden=true,5000)}
 $("count").textContent=unread;$("panel").innerHTML=notes.map(n=>`<p>${n.at} <strong>${esc(n.id)}</strong> ${tr(n.l)}</p>`).join("")||`<p>${tr("No alerts")}</p>`}
 const due=new WeakMap(),dueOf=b=>{if(!due.has(b))due.set(b,b.cutoff?+new Date(b.cutoff):Date.now()+b.left*60000);return due.get(b)};
@@ -181,7 +199,7 @@ function tick(){let changed=false;bags.forEach(b=>{if(b.state>1)return;const l=M
 if(changed){save();draw()}
 document.querySelectorAll("[data-cd]").forEach(e=>{const b=bags.find(x=>x.id==e.dataset.cd);if(b)e.textContent=mmss(b)});
 if($("app").hidden||!sound||busy())return;
-const c=bags.filter(b=>b.state<2&&risk(b)[0]=="Critical"&&!quiet(b));
+const c=bags.filter(b=>b.state<2&&risk(b)[0]=="Critical"&&!quiet(b)&&alertsMe(b));
 if(c.length&&(Date.now()-last>60000||c.some(b=>!told.has(b.id)))){last=Date.now();c.forEach(b=>told.add(b.id));speak(c)}}
 document.addEventListener("click",e=>{const id=e.target.dataset.s;if(id)speak(bags.filter(b=>b.id==id),true)});
 const wasCrit=new Set();let okTimer;
@@ -204,8 +222,7 @@ function autofill(){const f=$("add").elements,set=(n,v)=>{const e=f.namedItem(n)
 set("bag",nextId());
 const same=bags.filter(b=>b.path.toLowerCase()==f.namedItem("path").value.trim().toLowerCase());
 set("need",same.length?Math.round(same.reduce((s,b)=>s+b.need,0)/same.length):15);
-const load={};bags.forEach(b=>{load[b.who]=(load[b.who]||0)+(b.state<2?1:0)});
-set("who",Object.keys(load).sort((a,b)=>load[a]-load[b])[0]||"")}
+}
 $("add").addEventListener("input",e=>{e.target.dataset.auto="";if(e.target.name=="path")autofill()});
 function draw(){translate();
 $("nav").innerHTML=Object.keys(teams).map(t=>`<button data-t="${t}" aria-pressed="${t==team}">${tr(t)}</button>`).join("");
@@ -219,16 +236,16 @@ if(team=="Dispatch")view=view.filter(b=>b.state<2&&b.left<b.need);
 const q=$("find").value.trim().toLowerCase();if(q)view=view.filter(b=>(b.id+" "+b.route).toLowerCase().includes(q));
 $("list").innerHTML=view.map(b=>{const[l,c]=b.state==2?["Loaded","--grn"]:risk(b);
 return `<article><div class="top"><strong>${esc(b.id)}, ${esc(b.route)}</strong><strong style="color:var(${c})">${tr(l)}</strong></div>
-<small>${esc(b.path)}. ${tr("Assigned to {a}",esc(b.who))}.</small><div class="bar"><i style="width:${b.state==2?100:Math.min(100,b.need/Math.max(b.left,1)*100)}%;background:var(${c})"></i></div>
+<small>${esc(b.path)}</small>${ownerRow(b)}<div class="bar"><i style="width:${b.state==2?100:Math.min(100,b.need/Math.max(b.left,1)*100)}%;background:var(${c})"></i></div>
 ${b.state<2?`<p><span class="cd" data-cd="${esc(b.id)}" style="color:var(${c})">${mmss(b)}</span> <small>${say("left")} · ${say("Load by")} ${new Date(dueOf(b)).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",hour12:true})}</small></p>
 <small>${say("Status")}: ${say(b.state?"Sent":"Waiting")}. ${spare(b)}. <b>${say(advice(b))}</b></small>`:""}
-<div class="top"><small>${b.state==2?tr("Final scan done"):tr("Needs {a} min, {b} min left",b.need,b.left)}</small><span>${b.state<2?`<button class="say" data-s="${esc(b.id)}" aria-label="Read aloud">🗣</button><button class="go" data-b="${esc(b.id)}">${tr(b.state?"Confirm loaded":"Send")}</button>`:""}</span></div>${claimRow(b)}${decideRow(b)}</article>`}).join("")||`<p>${tr("Nothing waiting for this team.")}</p>`;
-alerts();resolved();autofill();
+<div class="top"><small>${b.state==2?tr("Final scan done"):tr("Needs {a} min, {b} min left",b.need,b.left)}</small><span>${b.state<2?`<button class="say" data-s="${esc(b.id)}" aria-label="Read aloud">🗣</button>${canAct(b)?`<button class="go" data-b="${esc(b.id)}">${tr(b.state?"Confirm loaded":"Send")}</button>`:""}`:""}</span></div>${claimRow(b)}${decideRow(b)}</article>`}).join("")||`<p>${tr("Nothing waiting for this team.")}</p>`;
+fillWho();alerts();resolved();autofill();
 }
 document.addEventListener("click",e=>{const d=e.target.dataset;if(d.t)team=d.t;else if(d.b){const b=bags.find(b=>b.id==d.b);if(live){e.target.disabled=true;db.rpc("advance",{p_id:b.id,p_from:b.state}).then(r=>{if(r.error)alert(r.error.message);load()});return}b.state++}else return;save();draw()});
 $("add").addEventListener("submit",e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),id=f.bag.toUpperCase();
 if(bags.some(b=>b.id==id)){e.target.bag.setCustomValidity(tr("This bag ID is already listed"));e.target.reportValidity();return}
-if(live){db.from("bags").insert({id,route:f.route,path:f.path,need:+f.need,who:f.who,cutoff:new Date(Date.now()+f.left*60000)}).then(async r=>{const form=e.target;if(r.error&&r.error.code=="23505"){await load();r=await db.from("bags").insert({id:nextId(),route:f.route,path:f.path,need:+f.need,who:f.who,cutoff:new Date(Date.now()+f.left*60000)})}if(r.error)return alert(r.error.message);form.reset();load()});return}
+if(live){db.from("bags").insert({id,route:f.route,path:f.path,need:+f.need,who:short(f.who).slice(0,20),cutoff:new Date(Date.now()+f.left*60000)}).then(async r=>{const form=e.target;let nid=id;if(r.error&&r.error.code=="23505"){await load();nid=nextId();r=await db.from("bags").insert({id:nid,route:f.route,path:f.path,need:+f.need,who:short(f.who).slice(0,20),cutoff:new Date(Date.now()+f.left*60000)})}if(r.error)return alert(r.error.message);const a=await db.rpc("assign_bag",{p_bag:nid,p_email:f.who});if(a.error)alert(a.error.message);form.reset();load()});return}
 bags.push({id,route:f.route,path:f.path,left:+f.left,need:+f.need,who:f.who,state:0});team="Control centre";e.target.reset();save();draw()});
 $("add").addEventListener("input",e=>e.target.setCustomValidity(""));
 const theme=on=>{document.documentElement.dataset.theme=on?"bright":"";$("theme").setAttribute("aria-pressed",on)};
@@ -248,7 +265,7 @@ function netState(){const off=!$("app").hidden&&(!navigator.onLine||live&&failed
 const at=lastOk?new Date(lastOk).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",hour12:true}):"";
 $("offline").textContent=`No connection. ${at?"This list was last updated at "+at+".":"This list may be old."} Check with control before acting.`}
 addEventListener("offline",netState);addEventListener("online",()=>{netState();if(live&&!$("app").hidden)load()});setInterval(netState,2000);
-async function load(){const{data,error}=await db.from("bags").select("*");failed=!!error;if(!error)lastOk=Date.now();netState();if(error)return;const got=await loadClaims();await loadDecisions();claims=new Map(got.map(c=>[c.bag_id,{mine:c.user_id==uid,name:String(c.email||"").split("@")[0],at:+new Date(c.at)}]));bags=data.map(b=>({...b,left:Math.max(0,Math.round((new Date(b.cutoff)-Date.now())/60000))}));draw()}
+async function load(){const{data,error}=await db.from("bags").select("*");failed=!!error;if(!error)lastOk=Date.now();netState();if(error)return;const got=await loadClaims();await loadDecisions();await loadAssigns();claims=new Map(got.map(c=>[c.bag_id,{mine:c.user_id==uid,name:String(c.email||"").split("@")[0],at:+new Date(c.at)}]));bags=data.map(b=>({...b,who:assigns.has(b.id)?short(assigns.get(b.id)):b.who,left:Math.max(0,Math.round((new Date(b.cutoff)-Date.now())/60000))}));draw()}
 const bye=async()=>{if(db)await db.auth.signOut();try{sessionStorage.setItem("adey-out","1")}catch(e){}location.reload()};$("out").addEventListener("click",bye);
 if(!live){$("demo").hidden=false;msg("Secure sign-in is not set up yet (see README).");$("demo").addEventListener("click",()=>{$("reset").hidden=false;open_()})}
 else{db=supabase.createClient(C.url,C.key,{auth:{storage:sessionStorage}});$("reset").hidden=true;let idle;
@@ -260,8 +277,8 @@ if(ok)factor=ok.id;else{for(const f of all)await db.auth.mfa.unenroll({factorId:
 $("email").hidden=$("pass").hidden=true;$("code").hidden=false;return msg(setupKey?"Can't scan? Enter this setup key in your authenticator app (Time based): "+setupKey.match(/.{1,4}/g).join(" ")+" — then type the 6-digit code.":"Enter the code from your authenticator app.")}
 const v=await db.auth.mfa.challengeAndVerify({factorId:factor,code:$("code").value});if(v.error)return msg("Wrong code.");
 const me=(await db.from("staff").select("role").single()).data;if(!me)return msg("Your account is waiting for admin approval.");
-uid=(await db.auth.getUser()).data.user.id;
-team={control:"Control centre",handler:"Baggage handlers",ramp:"Ramp supervisors",gate:"Gate agents",dispatch:"Dispatch"}[me.role];$("addbox").hidden=$("adminbox").hidden=$("shiftbox").hidden=me.role!="control";open_();load();setInterval(load,10000)});
+{const u=(await db.auth.getUser()).data.user;uid=u.id;myEmail=u.email||""}myRole=me.role;
+team={control:"Control centre",handler:"Baggage handlers",ramp:"Ramp supervisors",gate:"Gate agents",dispatch:"Dispatch"}[me.role];$("addbox").hidden=$("adminbox").hidden=$("shiftbox").hidden=me.role!="control";open_();load().then(loadCrew);setInterval(load,10000)});
 $("find").addEventListener("input",draw);
 let installer;
 const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
@@ -338,7 +355,7 @@ if($("npass").value!=$("npass2").value)return msg("Passwords do not match.");
 const r=await db.auth.signUp({email:$("nemail").value,password:$("npass").value,options:{emailRedirectTo:location.origin+location.pathname}});e.target.reset();
 msg(r.error?"Sign-up failed.":"Check your email to confirm. An admin must then approve your account.")});
 translate();
-function alarm(){const c=$("app").hidden?[]:bags.filter(b=>b.state<2&&risk(b)[0]=="Critical");$("alarm").hidden=!c.length;if(!c.length)return;
+function alarm(){const c=$("app").hidden?[]:bags.filter(b=>b.state<2&&risk(b)[0]=="Critical"&&alertsMe(b));$("alarm").hidden=!c.length;if(!c.length)return;
 $("alarm").textContent=`⚠ ${tr("Critical")}: ${c.map(b=>b.id).join(", ")}`;
 if(!sound||c.every(quiet)||window.speechSynthesis?.speaking)return;try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
 try{ac=ac||new AudioContext();ac.resume();[[988,0],[740,.45],[988,1.1],[740,1.55]].forEach(([f,t])=>{const o=ac.createOscillator(),g=ac.createGain(),at=ac.currentTime+t;o.frequency.value=f;g.gain.setValueAtTime(.001,at);g.gain.exponentialRampToValueAtTime(.3,at+.03);g.gain.exponentialRampToValueAtTime(.001,at+.42);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+.45)})}catch(e){}}
@@ -348,10 +365,10 @@ let shift=0;
 const critAt=new Map(),escTold=new Set();
 function escalate(){const now=Date.now(),boss=!$("app").hidden&&(team=="Ramp supervisors"||team=="Control centre")&&(!live||claimsOn);
 const late=bags.filter(b=>{if(b.state>1||risk(b)[0]!="Critical"){critAt.delete(b.id);escTold.delete(b.id);return false}
-if(!critAt.has(b.id))critAt.set(b.id,Math.max(now,dueOf(b)-(b.need+2)*60000));
-if(claims.has(b.id)){escTold.delete(b.id);return false}return now-critAt.get(b.id)>=120000});
+if(!critAt.has(b.id))critAt.set(b.id,Math.max(now,critStart(b)));
+if(claims.has(b.id)){escTold.delete(b.id);return false}return now-critAt.get(b.id)>=60000});
 $("esc").hidden=!boss||!late.length;if($("esc").hidden)return;
-$("esc").textContent=`Supervisor needed. Nobody has taken ${late.map(b=>b.id).join(", ")} after 2 minutes.`;
+$("esc").textContent=`Supervisor needed. Nobody has taken ${late.map(b=>b.id).join(", ")} after 1 minute.`;
 const fresh=late.filter(b=>!escTold.has(b.id));if(!fresh.length)return;fresh.forEach(b=>escTold.add(b.id));
 const at=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit",hour12:true});
 notes=[...fresh.map(b=>({id:b.id,l:"Escalated to supervisor",at})),...notes].slice(0,30);unread+=fresh.length;alerts();
@@ -492,7 +509,7 @@ You've got it|እርስዎ ይዘውታል|Vous vous en chargez|أنت تتول�
 {} has got it|{} ይዞታል|{} s’en charge|{} يتولاها|{} se encarga|{} 正在处理
 Escalated to supervisor|ለተቆጣጣሪ ተላልፏል|Transmis au superviseur|أُحيلت إلى المشرف|Escalada al supervisor|已上报主管
 Read aloud|ጮክ ብሎ ተነቧል|Lu à voix haute|قُرئ بصوت عالٍ|Leído en voz alta|已朗读
-Supervisor needed. Nobody has taken {} after 2 minutes.|ተቆጣጣሪ ያስፈልጋል። {} ከ2 ደቂቃ በኋላ አልተወሰደም።|Superviseur requis. Personne n’a pris {} après 2 minutes.|مطلوب مشرف. لم يستلم أحد {} بعد دقيقتين.|Se necesita supervisor. Nadie ha tomado {} tras 2 minutos.|需要主管：{} 已超过2分钟无人接手。
+Supervisor needed. Nobody has taken {} after 1 minute.|ተቆጣጣሪ ያስፈልጋል። {} ከ2 ደቂቃ በኋላ አልተወሰደም።|Superviseur requis. Personne n’a pris {} après 2 minutes.|مطلوب مشرف. لم يستلم أحد {} بعد دقيقتين.|Se necesita supervisor. Nadie ha tomado {} tras 2 minutos.|需要主管：{} 已超过2分钟无人接手。
 No connection. This list was last updated at {}. Check with control before acting.|ግንኙነት የለም። ዝርዝሩ መጨረሻ የታደሰው {}። ከመሥራትዎ በፊት መቆጣጠሪያን ያረጋግጡ።|Pas de connexion. Liste mise à jour à {}. Vérifiez auprès du contrôle.|لا يوجد اتصال. آخر تحديث للقائمة {}. تحقق مع التحكم قبل التصرف.|Sin conexión. Lista actualizada a las {}. Consulte con control.|无网络连接。列表最后更新于 {}，行动前请与控制中心确认。
 No connection. This list may be old. Check with control before acting.|ግንኙነት የለም። ዝርዝሩ ያረጀ ሊሆን ይችላል። መቆጣጠሪያን ያረጋግጡ።|Pas de connexion. La liste peut être ancienne. Vérifiez auprès du contrôle.|لا يوجد اتصال. قد تكون القائمة قديمة. تحقق مع التحكم.|Sin conexión. La lista puede estar desactualizada. Consulte con control.|无网络连接。列表可能过时，请与控制中心确认。
 Learned from {} past bags: about {} min. {}|ከ{} ያለፉ ሻንጣዎች የተማረ፦ {} ደቂቃ ገደማ። {}|Appris de {} bagages : environ {} min. {}|مستفاد من {} حقائب سابقة: نحو {} دقيقة. {}|Aprendido de {} maletas: unos {} min. {}|根据过往{}件行李：约{}分钟。{}
