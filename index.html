@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' https://cdn.jsdelivr.net 'sha256-Z/Oy9cKeCDiD3bTTUJQtGGcR7cK0JvRTIPBXVWAU8Hg=';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src https://*.supabase.co;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><title>Dersual | ደርሷል</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' https://cdn.jsdelivr.net 'sha256-lm1UywgBEzebqlqjmklLzNQNOhpOCWSiSZ45X28Jh2w=';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src https://*.supabase.co;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><title>Dersual | ደርሷል</title>
 <meta name="claude:search" content="Dersual is a concept prototype for transfer-baggage teams at an airport hub. It shows sample connecting bags ranked by time slack, lets each team dispatch and confirm loads, and tracks simple pilot figures in an elegant green and gold layout.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Noto+Serif+Ethiopic:wght@300&family=Noto+Sans+Ethiopic:wght@400;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
@@ -93,21 +93,40 @@ const best=p=>{if(p=="en")return human();const v=speechSynthesis.getVoices().fil
 const K=["Call dispatch now","Send now","Send soon","Confirm loading","On schedule"];
 const arrow=(t,w)=>t.replace("→",` ${w} `);
 const V={
-am:{code:"am-ET",bag:(b,m,i)=>["እባክዎ ያስተውሉ።",`የሻንጣ ቁጥር ${amId(b.id)}።`,m<1?"ከአንድ ደቂቃ ያነሰ ቀርቷል።":`ወደ ${m} ደቂቃ ቀርቷል።`,`ኃላፊው ${b.who} ነው።`,`መንገዱ፣ ${arrow(b.path,"ወደ")}።`,["አሁን ለዲስፓች ይደውሉ።","አሁን ይላኩ።","በቅርቡ ይላኩ።","መጫኑን ያረጋግጡ።","በሰዓቱ ነው።"][i]],done:b=>`ተፈቷል። ሻንጣ ${amId(b.id)} ተጭኗል። ኃላፊው ${b.who} ነው።`,none:"አስቸኳይ ሻንጣ የለም።"},
-en:{code:"en-US",bag:(b,m,i)=>["Attention please.",`Bag number ${spell(b.id)}, flying ${arrow(b.route,"to")}, has ${m<1?"less than a minute":m==1?"one minute":"about "+m+" minutes"} left.`,`${b.who}, this one is yours.`,`It needs to go from ${arrow(b.path,"to")}.`,["There is not enough time, so please call dispatch now.","Please send it now.","Please send it soon.","Please confirm once it is loaded.","It is on schedule. Thank you."][i]],done:b=>`Resolved. Bag ${spell(b.id)} is loaded. Responsible: ${b.who}.`,none:"No critical bags remain."},
+am:{code:"am-ET",bag:(b,m,i)=>["ማሳሰቢያ።",`የሻንጣ ቁጥር ${amId(b.id)}።`,m<1?"ከአንድ ደቂቃ ያነሰ ጊዜ ቀርቷል።":`የቀረው ጊዜ ${amNum(m)} ደቂቃ ነው።`,`ተጠያቂው ሠራተኛ ${amText(b.who)} ነው።`,amMove(b.path),["አሁን ለዲስፓች ይደውሉ።","አሁን ይላኩ።","በቅርቡ ይላኩ።","መጫኑን ያረጋግጡ።","በሰዓቱ ነው።"][i]],done:b=>`ተፈቷል። ሻንጣ ${amId(b.id)} ተጭኗል። ተጠያቂው ሠራተኛ ${amText(b.who)} ነው።`,none:"አስቸኳይ ሻንጣ የለም።"},
+en:{code:"en-US",bag:(b,m,i)=>["Baggage transfer alert.",`Bag number ${spell(b.id)}, flying ${arrow(b.route,"to")}, has ${m<1?"less than a minute":m==1?"one minute":"about "+m+" minutes"} left.`,`Assigned to ${b.who}.`,`Transfer from ${arrow(b.path,"to")}.`,["Insufficient transfer time. Contact dispatch immediately.","Immediate dispatch required.","Please dispatch shortly.","Please confirm loading.","Transfer is on schedule."][i]],done:b=>`Resolved. Bag ${spell(b.id)} is loaded. Responsible: ${b.who}.`,none:"No critical bags remain."},
 fr:{code:"fr-FR",bag:(b,m,i)=>["Votre attention, s’il vous plaît.",`Bagage ${spell(b.id)}, vol ${arrow(b.route,"vers")}.`,m<1?"Il reste moins d’une minute.":`Temps restant : environ ${m} minutes.`,`Responsable : ${b.who}.`,`Trajet : ${arrow(b.path,"vers")}.`,["Appelez le dispatch maintenant.","Envoyez-le maintenant.","Envoyez-le bientôt.","Confirmez le chargement.","Tout est dans les temps."][i]],done:b=>`Résolu. Le bagage ${spell(b.id)} est chargé. Responsable : ${b.who}.`,none:"Aucun bagage critique."},
 ar:{code:"ar-SA",bag:(b,m,i)=>["انتباه من فضلكم.",`الحقيبة رقم ${spell(b.id)}، الرحلة ${arrow(b.route,"إلى")}.`,m<1?"بقي أقل من دقيقة.":`الوقت المتبقي بالدقائق: ${m}.`,`المسؤول: ${b.who}.`,`المسار: ${arrow(b.path,"إلى")}.`,["اتصل بمركز التنسيق الآن.","أرسل الحقيبة الآن.","أرسل الحقيبة قريباً.","أكّد التحميل.","الأمور في الموعد."][i]],done:b=>`تم الحل. تم تحميل الحقيبة ${spell(b.id)}. المسؤول: ${b.who}.`,none:"لا توجد حقائب حرجة."},
 es:{code:"es-ES",bag:(b,m,i)=>["Atención, por favor.",`Maleta ${spell(b.id)}, vuelo ${arrow(b.route,"a")}.`,m<1?"Queda menos de un minuto.":`Tiempo restante en minutos: ${m}.`,`Responsable: ${b.who}.`,`Recorrido: ${arrow(b.path,"a")}.`,["Llame a despacho ahora.","Envíela ahora.","Envíela pronto.","Confirme la carga.","Va a tiempo."][i]],done:b=>`Resuelto. La maleta ${spell(b.id)} está cargada. Responsable: ${b.who}.`,none:"No quedan maletas críticas."},
 zh:{code:"zh-CN",bag:(b,m,i)=>["请注意。",`行李编号 ${spell(b.id)}，航线 ${arrow(b.route,"到")}。`,m<1?"剩余时间不到一分钟。":`剩余大约 ${m} 分钟。`,`负责人：${b.who}。`,`搬运路线：${arrow(b.path,"到")}。`,["请立即联系调度。","请立即送出。","请尽快送出。","请确认装机。","进度正常。"][i]],done:b=>`已解决。行李 ${spell(b.id)} 已装机。负责人：${b.who}。`,none:"没有紧急行李了。"}};
 let vl="am+en";try{vl=localStorage.getItem("dersual-voice")||vl}catch(e){}
 const vsel=$("vlang");vsel.value=vl;if(!vsel.value)vsel.value=vl="am+en";
-vsel.addEventListener("change",()=>{vl=vsel.value;try{localStorage.setItem("dersual-voice",vl)}catch(e){}window.speechSynthesis?.cancel()});
+const NAMES={am:"Amharic",en:"English",fr:"French",ar:"Arabic",es:"Spanish",zh:"Chinese"};
+const SET={am:"የድምፅ ቋንቋ አማርኛ ሆኗል።",en:"Voice language set to English.",fr:"La langue des annonces est le français.",ar:"تم اختيار اللغة العربية للإعلانات.",es:"Idioma de los anuncios: español.",zh:"语音播报已设为中文。"};
+window.speechSynthesis?.getVoices();
+function note(t){$("toast").textContent=t;$("toast").hidden=false;clearTimeout(hide);hide=setTimeout(()=>$("toast").hidden=true,9000)}
+let vt;
+vsel.addEventListener("change",()=>{vl=vsel.value;try{localStorage.setItem("dersual-voice",vl)}catch(e){}
+const S=window.speechSynthesis;if(!S)return note("This browser cannot speak alerts.");
+S.cancel();queue=[];clearTimeout(vt);
+if(!sound)return note("Sound is off. Tap 🔇 to hear alerts.");
+const have=S.getVoices(),miss=vl.split("+").filter(k=>k!="en"&&have.length&&!best(k));
+if(miss.length)note(`This device has no ${miss.map(k=>NAMES[k]).join(", ")} voice. Try Microsoft Edge or add the voice in your device settings.`);
+vt=setTimeout(()=>{const b=bags.filter(b=>b.state<2).sort((a,b)=>dueOf(a)-a.need*60000-(dueOf(b)-b.need*60000))[0];
+if(b)speak([b]);else sayAll(x=>[SET[Object.keys(V).find(k=>V[k]===x)]])},150)});
 let queue=[],moved=0;
 function busy(){const S=window.speechSynthesis;if(!S||!(S.speaking||S.pending))return false;if(Date.now()-moved<20000)return true;S.cancel();return false}
 function sayAll(make){const S=speechSynthesis;if(!busy())queue=[];moved=Date.now();S.resume?.();
 const have=S.getVoices(),want=vl.split("+");let use=want.filter(k=>k=="en"||!have.length||best(k));if(!use.length)use=["en"];
 use.forEach(k=>{const v=best(k),l=V[k].code;make(V[k]).filter(Boolean).forEach(t=>{const u=new SpeechSynthesisUtterance(t);if(v)u.voice=v;u.lang=l;u.rate=.92;u.onstart=u.onboundary=u.onend=()=>moved=Date.now();u.onerror=e=>{if(u.voice&&!["canceled","interrupted","not-allowed"].includes(e.error)){const r=new SpeechSynthesisUtterance(t);r.lang=l;queue.push(r);S.speak(r)}};queue.push(u);S.speak(u)})})}
-const amId=id=>spell(id).replace(/B\./g,"ቢ.").replace(/G\./g,"ጂ.");
+const ONES=" አንድ ሁለት ሦስት አራት አምስት ስድስት ሰባት ስምንት ዘጠኝ".split(" "),TENS=" አስር ሃያ ሠላሳ አርባ ሃምሳ ስልሳ ሰባ ሰማንያ ዘጠና".split(" ");
+function amNum(n){n=+n;if(!n)return "ዜሮ";if(n>999)return String(n).split("").map(amNum).join(" ");const h=Math.floor(n/100),r=n%100,t=Math.floor(r/10),o=r%10;
+return [h?(h>1?ONES[h]+" ":"")+"መቶ":"",t==1&&o?"አስራ "+ONES[o]:[TENS[t],ONES[o]].filter(Boolean).join(" ")].filter(Boolean).join(" ")}
+const LET="ኤ ቢ ሲ ዲ ኢ ኤፍ ጂ ኤች አይ ጄ ኬ ኤል ኤም ኤን ኦ ፒ ኪው አር ኤስ ቲ ዩ ቪ ደብሊው ኤክስ ዋይ ዜድ".split(" ");
+const amId=id=>[...id.toUpperCase()].map(c=>/\d/.test(c)?amNum(c):LET[c.charCodeAt(0)-65]||"").filter(Boolean).join("፣ ");
+const PLACE={"addis ababa":"አዲስ አበባ","new york":"ኒውዮርክ",dubai:"ዱባይ",lagos:"ሌጎስ",london:"ለንደን",nairobi:"ናይሮቢ",beijing:"ቤጂንግ",paris:"ፓሪስ",washington:"ዋሽንግተን",johannesburg:"ጆሃንስበርግ",belt:"ቀበቶ",stand:"ማቆሚያ",gate:"በር",terminal:"ተርሚናል",hana:"ሃና",dawit:"ዳዊት"};
+const amText=t=>Object.entries(PLACE).reduce((x,[k,v])=>x.replace(new RegExp("\\b"+k+"\\b","gi"),v),String(t)).replace(/\b([A-Z])(\d+)\b/g,(m,l,n)=>LET[l.charCodeAt(0)-65]+" "+amNum(n)).replace(/\d+/g,amNum);
+const amMove=p=>{const [f,t]=amText(p).split("→").map(x=>x.trim());return t?`ከ${f} ወደ ${t} ይዛወር።`:`${f}።`};
 function speak(list,stop){const S=window.speechSynthesis;if(!S||!sound||!list.length)return;if(stop)S.cancel();
 list.forEach(b=>{const m=Math.floor(Math.max(0,dueOf(b)-Date.now())/60000),i=K.indexOf(advice(b));sayAll(x=>x.bag(b,m,i))})}
 const told=new Set();let last=0;
