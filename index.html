@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';manifest-src 'self';script-src 'self' https://cdn.jsdelivr.net 'sha256-e+zvGEpQqWRXnEpE8h1iQHBdzm57G7BG0FFe9+gdswk=';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src https://*.supabase.co;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><title>Dersual | ደርሷል</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';manifest-src 'self';script-src 'self' https://cdn.jsdelivr.net 'sha256-7Eik+XwSlmjDjBwlLIRiDBcVmx81IPkOb6fiA+lNQdE=';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src https://*.supabase.co;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><title>Dersual | ደርሷል</title>
 <meta name="claude:search" content="Dersual is a concept prototype for transfer-baggage teams at an airport hub. It shows sample connecting bags ranked by time slack, lets each team dispatch and confirm loads, and tracks simple pilot figures in an elegant green and gold layout.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 
@@ -93,6 +93,16 @@ let bags=[["BG-1042","Dubai → Lagos","Belt 3 → Stand B7",16,14,"Hana"],["BG-
 let team="Control centre",claims=new Map();
 // a claimed bag stays quiet for 2 minutes, then alerts again if still not loaded
 const quiet=b=>claims.has(b.id)&&Date.now()-claims.get(b.id).at<120000;
+let decisions=new Map(),decideOn=false;
+const DEC={hold:"Hold requested",rebook:"Rebook bag"};
+const decideRow=b=>{if(b.state>1||live&&!decideOn)return "";const c=decisions.get(b.id),id=esc(b.id),can=!live||team=="Dispatch"||team=="Control centre";
+if(!c&&!can)return "";
+return `<div class="top"><small>${c?`<b>${tr(DEC[c.kind])}</b> · ${esc(c.name)}`:""}</small><span>${can?(c?`<button data-dec="" data-bag="${id}">${tr("Clear")}</button>`:Object.keys(DEC).map(k=>`<button data-dec="${k}" data-bag="${id}">${tr(DEC[k])}</button>`).join(" ")):""}</span></div>`};
+async function loadDecisions(){const r=await db.from("decisions").select("*");decideOn=!r.error;decisions=new Map((r.data||[]).map(c=>[c.bag_id,{kind:c.kind,name:String(c.email||"").split("@")[0]}]))}
+document.addEventListener("click",async e=>{const d=e.target.dataset;if(d.dec===undefined)return;const id=d.bag,k=d.dec;
+if(!live){k?decisions.set(id,{kind:k,name:"Demo"}):decisions.delete(id);return draw()}
+e.target.disabled=true;const r=k?await db.from("decisions").insert({bag_id:id,kind:k}):await db.from("decisions").delete().eq("bag_id",id);
+if(r.error&&r.error.code!="23505")alert(r.error.message);load()});
 const claimRow=b=>{if(b.state>1||live&&!claimsOn)return "";const c=claims.get(b.id),id=esc(b.id),boss=!live||team=="Control centre";
 return `<div class="claim">${c?`<b>✋ ${c.mine?"You've got it":esc(c.name)+" has got it"}</b>${c.mine||boss?`<button data-rel="${id}">Release</button>`:""}`:`<small>Nobody has taken this yet</small><button class="go" data-claim="${id}">I've got it</button>`}</div>`};
 const linkHash=location.hash,C=window.ADEY||{},live=!!(C.url&&C.key);let db,factor,setupKey;
@@ -105,6 +115,7 @@ const D={"am": {"Bright": "ብሩህ", "Every connecting bag seen in time, at th
 let lang="en";try{lang=localStorage.getItem("bagflow-lang")||navigator.language.slice(0,2)}catch(e){}
 if(!D[lang])lang="en";
 const tr=(k,a,b)=>((D[lang]||{})[k]||k).replace("{a}",a).replace("{b}",b);
+Object.assign(D.am,{"Hold requested":"በረራ እንዲጠብቅ ተጠይቋል","Rebook bag":"ሻንጣውን ወደ ሌላ በረራ ቀይር","Clear":"አጥፋ"});
 function translate(){document.documentElement.lang=lang;document.documentElement.dir=lang=="ar"?"rtl":"ltr";$("lang").value=lang;
 document.querySelectorAll("[data-i]").forEach(e=>e.textContent=tr(e.dataset.i));
 document.querySelectorAll("[data-p]").forEach(e=>{e.placeholder=tr(e.dataset.p);e.setAttribute("aria-label",e.placeholder)})}
@@ -211,7 +222,7 @@ return `<article><div class="top"><strong>${esc(b.id)}, ${esc(b.route)}</strong>
 <small>${esc(b.path)}. ${tr("Assigned to {a}",esc(b.who))}.</small><div class="bar"><i style="width:${b.state==2?100:Math.min(100,b.need/Math.max(b.left,1)*100)}%;background:var(${c})"></i></div>
 ${b.state<2?`<p><span class="cd" data-cd="${esc(b.id)}" style="color:var(${c})">${mmss(b)}</span> <small>${say("left")} · ${say("Load by")} ${new Date(dueOf(b)).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",hour12:true})}</small></p>
 <small>${say("Status")}: ${say(b.state?"Sent":"Waiting")}. ${spare(b)}. <b>${say(advice(b))}</b></small>`:""}
-<div class="top"><small>${b.state==2?tr("Final scan done"):tr("Needs {a} min, {b} min left",b.need,b.left)}</small><span>${b.state<2?`<button class="say" data-s="${esc(b.id)}" aria-label="Read aloud">🗣</button><button class="go" data-b="${esc(b.id)}">${tr(b.state?"Confirm loaded":"Send")}</button>`:""}</span></div>${claimRow(b)}</article>`}).join("")||`<p>${tr("Nothing waiting for this team.")}</p>`;
+<div class="top"><small>${b.state==2?tr("Final scan done"):tr("Needs {a} min, {b} min left",b.need,b.left)}</small><span>${b.state<2?`<button class="say" data-s="${esc(b.id)}" aria-label="Read aloud">🗣</button><button class="go" data-b="${esc(b.id)}">${tr(b.state?"Confirm loaded":"Send")}</button>`:""}</span></div>${claimRow(b)}${decideRow(b)}</article>`}).join("")||`<p>${tr("Nothing waiting for this team.")}</p>`;
 alerts();resolved();autofill();
 }
 document.addEventListener("click",e=>{const d=e.target.dataset;if(d.t)team=d.t;else if(d.b){const b=bags.find(b=>b.id==d.b);if(live){e.target.disabled=true;db.rpc("advance",{p_id:b.id,p_from:b.state}).then(r=>{if(r.error)alert(r.error.message);load()});return}b.state++}else return;save();draw()});
@@ -237,7 +248,7 @@ function netState(){const off=!$("app").hidden&&(!navigator.onLine||live&&failed
 const at=lastOk?new Date(lastOk).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",hour12:true}):"";
 $("offline").textContent=`No connection. ${at?"This list was last updated at "+at+".":"This list may be old."} Check with control before acting.`}
 addEventListener("offline",netState);addEventListener("online",()=>{netState();if(live&&!$("app").hidden)load()});setInterval(netState,2000);
-async function load(){const{data,error}=await db.from("bags").select("*");failed=!!error;if(!error)lastOk=Date.now();netState();if(error)return;const got=await loadClaims();claims=new Map(got.map(c=>[c.bag_id,{mine:c.user_id==uid,name:String(c.email||"").split("@")[0],at:+new Date(c.at)}]));bags=data.map(b=>({...b,left:Math.max(0,Math.round((new Date(b.cutoff)-Date.now())/60000))}));draw()}
+async function load(){const{data,error}=await db.from("bags").select("*");failed=!!error;if(!error)lastOk=Date.now();netState();if(error)return;const got=await loadClaims();await loadDecisions();claims=new Map(got.map(c=>[c.bag_id,{mine:c.user_id==uid,name:String(c.email||"").split("@")[0],at:+new Date(c.at)}]));bags=data.map(b=>({...b,left:Math.max(0,Math.round((new Date(b.cutoff)-Date.now())/60000))}));draw()}
 const bye=async()=>{if(db)await db.auth.signOut();try{sessionStorage.setItem("adey-out","1")}catch(e){}location.reload()};$("out").addEventListener("click",bye);
 if(!live){$("demo").hidden=false;msg("Secure sign-in is not set up yet (see README).");$("demo").addEventListener("click",()=>{$("reset").hidden=false;open_()})}
 else{db=supabase.createClient(C.url,C.key,{auth:{storage:sessionStorage}});$("reset").hidden=true;let idle;
