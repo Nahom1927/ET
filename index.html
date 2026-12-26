@@ -41,6 +41,7 @@ header{padding-top:0;align-items:flex-start}#brand{max-width:calc(100% - 190px)}
 #ok{background:#137a3a;color:#fff;font-weight:700;border-radius:12px;padding:12px;margin-bottom:8px;text-align:center}
 #brand{margin-top:-14px}
 #adminbox{margin:10px 0}.person{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.person span{flex:1 1 200px;overflow-wrap:anywhere}.person select{margin:0}
+body:has(#app[hidden]) header{justify-content:center}body:has(#app[hidden]) #brand{max-width:100%;margin-inline:auto}
 </style></head><body><main>
 <header><div id="ctl"><select id="lang" aria-label="Language"><option value="en">English</option><option value="am">አማርኛ</option><option value="fr">Français</option><option value="ar">العربية</option><option value="es">Español</option><option value="zh">中文</option></select> <button id="theme" aria-pressed="false" data-i="Bright">Bright</button></div><div id="brand"><img id="logo" alt="Ethiopian Airlines" hidden><h1>Dersual | ደርሷል</h1></div><div id="times"><div id="clocks"></div><select id="country" aria-label="Country"></select><details id="cal"><summary id="today"></summary><button id="prev" aria-label="Previous month">‹</button> <b id="mname"></b> <button id="next" aria-label="Next month">›</button><div id="month"></div><p id="ethio"></p></details></div></header>
 <section id="bye" hidden><h2 data-i="You are signed out">You are signed out</h2><br><button id="again" class="go" data-i="Sign in again">Sign in again</button></section>
