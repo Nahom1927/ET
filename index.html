@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' https://cdn.jsdelivr.net 'sha256-lGB7lC7DhCoEIvGHBPbWm8Y3eaE49Hl/qu3lp3yqess=';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src https://*.supabase.co;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><title>Dersual | ደርሷል</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' https://cdn.jsdelivr.net 'sha256-ApW4H4m8+noX/xvLSf/4vy6Al7v45LKoAKTWg0uXAdg=';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src https://*.supabase.co;base-uri 'none';form-action 'none'"><meta name="referrer" content="no-referrer"><title>Dersual | ደርሷል</title>
 <meta name="claude:search" content="Dersual is a concept prototype for transfer-baggage teams at an airport hub. It shows sample connecting bags ranked by time slack, lets each team dispatch and confirm loads, and tracks simple pilot figures in an elegant green and gold layout.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Noto+Serif+Ethiopic:wght@300&family=Noto+Sans+Ethiopic:wght@400;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
@@ -40,6 +40,7 @@ header{padding-top:0;align-items:flex-start}#brand{max-width:calc(100% - 190px)}
 .cd{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}.say{margin-inline-end:6px}
 #ok{background:#137a3a;color:#fff;font-weight:700;border-radius:12px;padding:12px;margin-bottom:8px;text-align:center}
 #brand{margin-top:-14px}
+#adminbox{margin:10px 0}.person{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.person span{flex:1 1 200px;overflow-wrap:anywhere}.person select{margin:0}
 </style></head><body><main>
 <header><div id="ctl"><select id="lang" aria-label="Language"><option value="en">English</option><option value="am">አማርኛ</option><option value="fr">Français</option><option value="ar">العربية</option><option value="es">Español</option><option value="zh">中文</option></select> <button id="theme" aria-pressed="false" data-i="Bright">Bright</button></div><div id="brand"><img id="logo" alt="Ethiopian Airlines" hidden><h1>Dersual | ደርሷል</h1></div><div id="times"><div id="clocks"></div><select id="country" aria-label="Country"></select><details id="cal"><summary id="today"></summary><button id="prev" aria-label="Previous month">‹</button> <b id="mname"></b> <button id="next" aria-label="Next month">›</button><div id="month"></div><p id="ethio"></p></details></div></header>
 <section id="bye" hidden><h2 data-i="You are signed out">You are signed out</h2><br><button id="again" class="go" data-i="Sign in again">Sign in again</button></section>
@@ -48,6 +49,7 @@ header{padding-top:0;align-items:flex-start}#brand{max-width:calc(100% - 190px)}
 <div id="alarm" role="alert" hidden></div><div id="ok" role="status" hidden></div><div id="panel" hidden></div><div id="toast" role="alert" hidden></div><nav id="nav" aria-label="Team"></nav>
 <section class="kpi" id="kpi"></section>
 <details id="addbox"><summary data-i="Add a transfer bag">Add a transfer bag</summary><form id="add"><input name="bag" aria-label="Bag ID" placeholder="Bag ID" data-p="Bag ID" maxlength="12" pattern="[A-Za-z0-9\-]+" required><input name="route" aria-label="Route" placeholder="From and to" data-p="From and to" maxlength="40" required><input name="path" aria-label="Move" placeholder="Belt or stand to stand" data-p="Belt or stand to stand" maxlength="40" required><input name="left" type="number" min="1" max="600" aria-label="Minutes left" placeholder="Minutes left" data-p="Minutes left" required><input name="need" type="number" min="1" max="600" aria-label="Minutes needed" placeholder="Minutes needed" data-p="Minutes needed" required><input name="who" aria-label="Assigned to" placeholder="Assigned person" data-p="Assigned person" maxlength="20" required><button class="go" data-i="Add bag">Add bag</button></form></details>
+<details id="adminbox" hidden><summary>Staff approvals</summary><button id="refresh">Refresh</button><p id="amsg" role="status"></p><div id="people"></div></details>
 <h2 id="title"></h2><p><small id="hint"></small></p><br><div id="list"></div>
 <footer><button id="reset" data-i="Reset sample data">Reset sample data</button></footer>
 </main><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script><script src="config.js"></script><script>
@@ -55,7 +57,7 @@ const teams={"Control centre":"All transfer bags, tightest first.","Baggage hand
 // left = minutes to loading cutoff, need = minutes to move the bag
 let bags=[["BG-1042","Dubai → Lagos","Belt 3 → Stand B7",16,14,"Hana"],["BG-2287","London → Nairobi","Sorter → Stand C2",11,15,"Dawit"],["BG-3310","Guangzhou → Accra","Stand A4 → Gate 9",34,18,"Meron"],["BG-4178","Washington → Entebbe","Belt 1 → Stand D5",52,16,"Yonas"],["BG-5093","Rome → Johannesburg","Sorter → Stand B2",21,13,"Sara"]].map(([id,route,path,left,need,who])=>({id,route,path,left,need,who,state:0}));
 let team="Control centre";
-const C=window.ADEY||{},live=!!(C.url&&C.key);let db,factor;
+const C=window.ADEY||{},live=!!(C.url&&C.key);let db,factor,setupKey;
 const sample=JSON.stringify(bags),save=()=>{if(live)return;try{localStorage.setItem("bagflow",JSON.stringify(bags))}catch(e){}};
 if(!live)try{const d=JSON.parse(localStorage.getItem("bagflow"));if(Array.isArray(d))bags=d}catch(e){}
 const esc=v=>String(v).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -104,6 +106,15 @@ const am=lang=="am",all=!bags.some(b=>b.state<2&&risk(b)[0]=="Critical"),at=new 
 const text=done.map(b=>am?`✅ ተፈቷል፦ ${b.id} ተጭኗል (${b.who}፣ ${at})`:`✅ Resolved: ${b.id} loaded by ${at}. Responsible: ${b.who}.`).join(" ")+(all?(am?" አስቸኳይ ሻንጣ የለም።":" No critical bags remain."):"");
 $("ok").textContent=text;$("ok").hidden=false;if(all)$("alarm").hidden=true;clearTimeout(okTimer);okTimer=setTimeout(()=>$("ok").hidden=true,10000);
 const S=window.speechSynthesis;if(S&&sound){S.cancel();const u=new SpeechSynthesisUtterance(done.reduce((t,b)=>t.replace(b.id,spell(b.id)),text.replace("✅","")));u.rate=.95;const v=am&&S.getVoices().find(v=>v.lang.startsWith("am"));if(v)u.voice=v;else if(!am&&human())u.voice=human();u.lang=v?"am-ET":"en-US";if(!am||v)S.speak(u)}}
+const ROLES=[["","No access"],["control","Control"],["ramp","Ramp supervisor"],["handler","Baggage handler"],["gate","Gate agent"],["dispatch","Dispatch"]];
+async function staffList(){const{data,error}=await db.rpc("admin_list");if(error){$("people").textContent="";$("amsg").textContent=error.message;return}
+const me=(await db.auth.getUser()).data.user.id;
+$("people").innerHTML=data.map(u=>{const ready=u.confirmed&&u.mfa,id=esc(u.id);return `<div class="person"><span><b>${esc(u.email)}</b><br><small>${u.role?esc(u.role):"Waiting for approval"}${ready?"":u.confirmed?" · authenticator not set up":" · email not confirmed"}</small></span>${u.id==me?"<small>You</small>":`<select data-role="${id}" aria-label="Role">${ROLES.filter(r=>ready||!r[0]).map(r=>`<option value="${r[0]}"${r[0]==(u.role||"")?" selected":""}>${r[1]}</option>`).join("")}</select><button data-u="${id}">Save</button>`}</div>`}).join("")}
+$("adminbox").addEventListener("toggle",()=>{if(live&&$("adminbox").open){$("amsg").textContent="";staffList()}});
+$("refresh").addEventListener("click",()=>{$("amsg").textContent="";staffList()});
+$("people").addEventListener("click",async e=>{const btn=e.target,id=btn.dataset.u;if(!id)return;const role=$("people").querySelector(`[data-role="${id}"]`).value;
+if(role=="control"&&btn.dataset.ok!="1"){btn.dataset.ok="1";btn.textContent="Tap again: give full control";return}
+btn.disabled=true;const{error}=await db.rpc("admin_set",{p_id:id,p_role:role});$("amsg").textContent=error?error.message:"✅ Saved";staffList()});
 function draw(){translate();
 $("nav").innerHTML=Object.keys(teams).map(t=>`<button data-t="${t}" aria-pressed="${t==team}">${tr(t)}</button>`).join("");
 const open=bags.filter(b=>b.state<2);
@@ -147,11 +158,11 @@ else{db=supabase.createClient(C.url,C.key,{auth:{storage:sessionStorage}});$("re
 $("login").addEventListener("submit",async e=>{e.preventDefault();if(!live)return;msg("");
 if(!factor){const r=await db.auth.signInWithPassword({email:$("email").value,password:$("pass").value});$("pass").value="";if(r.error)return msg("Sign-in failed.");
 const all=(await db.auth.mfa.listFactors()).data.all,ok=all.find(f=>f.status=="verified");
-if(ok)factor=ok.id;else{for(const f of all)await db.auth.mfa.unenroll({factorId:f.id});const n=await db.auth.mfa.enroll({factorType:"totp"});if(n.error)return msg(n.error.message);factor=n.data.id;$("qr").src=n.data.totp.qr_code;$("qr").hidden=false}
-$("email").hidden=$("pass").hidden=true;$("code").hidden=false;return msg("Enter the code from your authenticator app.")}
+if(ok)factor=ok.id;else{for(const f of all)await db.auth.mfa.unenroll({factorId:f.id});const n=await db.auth.mfa.enroll({factorType:"totp"});if(n.error)return msg(n.error.message);factor=n.data.id;setupKey=n.data.totp.secret;$("qr").src=n.data.totp.qr_code;$("qr").hidden=false}
+$("email").hidden=$("pass").hidden=true;$("code").hidden=false;return msg(setupKey?"Can't scan? Enter this setup key in your authenticator app (Time based): "+setupKey.match(/.{1,4}/g).join(" ")+" — then type the 6-digit code.":"Enter the code from your authenticator app.")}
 const v=await db.auth.mfa.challengeAndVerify({factorId:factor,code:$("code").value});if(v.error)return msg("Wrong code.");
 const me=(await db.from("staff").select("role").single()).data;if(!me)return msg("Your account is waiting for admin approval.");
-team={control:"Control centre",handler:"Baggage handlers",ramp:"Ramp supervisors",gate:"Gate agents",dispatch:"Dispatch"}[me.role];$("addbox").hidden=me.role!="control";open_();load();setInterval(load,10000)});
+team={control:"Control centre",handler:"Baggage handlers",ramp:"Ramp supervisors",gate:"Gate agents",dispatch:"Dispatch"}[me.role];$("addbox").hidden=$("adminbox").hidden=me.role!="control";open_();load();setInterval(load,10000)});
 $("find").addEventListener("input",draw);
 $("bell").addEventListener("click",()=>{const p=$("panel");p.hidden=!p.hidden;$("bell").setAttribute("aria-expanded",!p.hidden);unread=0;$("count").textContent=0});
 $("snd").addEventListener("click",()=>{sound=!sound;if(!sound)window.speechSynthesis?.cancel();$("snd").textContent=sound?"🔊":"🔇";$("snd").setAttribute("aria-pressed",sound);beep()});
